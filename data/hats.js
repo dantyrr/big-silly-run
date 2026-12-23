@@ -1,4 +1,4 @@
-/* THE HAT SHOP. Hats are only for looks. They are drawn in src/props.js. price is in gems. */
+/* THE HAT SHOP. Hats are only for looks. They are drawn in src/things.js. price is in gems. */
 GAME.hats = {
   none:      { name: "No hat", price: 0 },
   party:     { name: "Party hat", price: 100 },

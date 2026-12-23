@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Big Silly Run</title>
-<meta name="description" content="Run, pick your gates and grow into something very, very silly. For 1 or 2 players. No ads.">
+<meta name="description" content="A hand-drawn cartoon race. Run, pick your gates and grow into something very, very silly. For 1 or 2 players. No ads.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#5cc8ff">
 <link rel="manifest" href="manifest.webmanifest">
@@ -14,6 +14,7 @@
 <body data-mode="load">
 <canvas id="game" aria-label="The run"></canvas>
 <div id="huds"></div>
+<div id="paper"></div>
 <button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
 <section id="home" hidden>
   <header><h1>Big Silly Run</h1><h2 id="ask"></h2></header>
@@ -38,7 +39,6 @@
   <h2 id="overTitle"></h2><p id="overNote"></p><div id="receipts"></div>
   <button class="go" id="next"></button><div class="row small"><button class="pill" id="again">Run it again</button><button class="pill" id="homeBtn">Home</button></div>
 </div></section>
-<script src="lib/three.min.js"></script>
 <script src="config/theme.js"></script>
 <script src="config/balance.js"></script>
 <script src="data/characters.js"></script>
@@ -48,10 +48,10 @@
 <script src="src/util.js"></script>
 <script src="src/levels.js"></script>
 <script src="src/run.js"></script>
-<script src="src/clay.js"></script>
-<script src="src/look.js"></script>
-<script src="src/props.js"></script>
-<script src="src/bodies.js"></script>
+<script src="src/pen.js"></script>
+<script src="src/runners.js"></script>
+<script src="src/things.js"></script>
+<script src="src/backdrops.js"></script>
 <script src="src/view.js"></script>
 <script src="src/home.js"></script>
 <script src="src/audio.js"></script>

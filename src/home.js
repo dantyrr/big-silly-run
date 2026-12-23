@@ -1,34 +1,29 @@
-/* THE PODIUM on the home screen: shows the runner you picked, growing and shrinking. Drag to stretch. Also makes the little pictures on the buttons. */
+/* THE HOME SCREEN: the runner you picked stands on a tub, growing and shrinking. Drag to stretch. Also makes the little pictures on the buttons. */
 {
-  const { clamp } = GAME.util, { sin, PI, max, min, tan } = Math;
-  const podium = c => { c.can(0, -.4, 0, 1.7, .4, "#ffd23f", { w: 36, top: 1.58 }); c.can(0, -.9, 0, 2.1, .5, "#ff4fa0", { w: 40, top: 2.0 }); c.plain = true; for (let i = 0; i < 16; i++) { const a = i / 16 * PI * 2; c.ball(Math.cos(a) * 2.05, -.65, sin(a) * 2.05, .12, .12, .12, "#ffffff", { w: 8, h: 6 }); } c.plain = false; };
-  const model = (scene, clay) => { const g = clay.live(), root = new THREE.Group(), a = new THREE.Mesh(g, GAME.look.toon), b = new THREE.Mesh(g, GAME.look.ink); a.castShadow = true; a.frustumCulled = b.frustumCulled = false; root.add(a, b); scene.add(root); return root; };
+  const { clamp } = GAME.util, { sin, cos, PI, max, min } = Math, mix = GAME.mix, WHITE = "#fffdf4";
+  const tub = p => { p.shape([[-2.5, -1.05, 1], [2.5, -1.05, 1], [2.75, -.45, 1], [-2.75, -.45, 1]], "#ff4fa0", { hatch: [1.2, -.95, 2.4, -.6] }); for (const s of [-1, 1]) for (const v of [2.28, 1.86]) p.ell(s * v, -.75, .11, .11, WHITE, { w: .7 }); p.shape([[-1.85, -.45, 1], [1.85, -.45, 1], [2.05, 0], [1.9, .1], [0, .18], [-1.9, .1], [-2.05, 0]], "#ffd23f"); p.ell(0, .1, 1.9, .2, "#ffe58a", { w: .8 }); };
   GAME.createHome = () => {
-    const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, .3, 120), clay = new GAME.Clay(13000), sun = GAME.look.lights(scene), root = model(scene, clay), base = GAME.tidyView.thing(GAME.tidyView.shape("podium", podium), { receive: true }); scene.add(base); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 10, bottom: -4, near: 1, far: 40 }); sun.shadow.bias = -.0015; sun.shadow.normalBias = .03; sun.position.set(-5, 13, 9); sun.target.position.set(0, 1, 0); scene.add(sun.target);
-    const S = { who: "larry", tall: 10, wide: 10, vt: 0, vw: 0, t: 0, demo: 0, held: false, hold: 0, goT: 10, goW: 10, wob: 0, turn: 0, blink: 1, hop: 0, d: 14, h: 3 }; let W = 1, H = 1, off = [0, 0, 1];
+    const S = { who: "larry", tall: 10, wide: 10, vt: 0, vw: 0, t: 0, demo: 0, held: false, hold: 0, goT: 10, goW: 10, blink: 1, hop: 0, k: 40, world: 0, look: { top: 2, half: 1 } }; let W = 1, H = 1, off = [.5, .5, .5, .9], set = false;
     return {
-      scene, cam, S, hat: "none",
-      set(who) { if (S.who === who) return; S.who = who; S.demo = 0; S.hold = 0; S.hop = 1; S.vt += 30; S.goT = S.goW = 10; S.tall = S.wide = 10; },
-      world(i) { S.world = i; scene.background = GAME.tidyView.sky(i, W > H); },
-      /* free = where on the screen the runner may stand: middle x, middle y (0 to 1) and how much of the height */
-      size(w, h, free) { W = w; H = h; off = free; scene.background = GAME.tidyView.sky(S.world || 0, w > h); cam.aspect = w / h; cam.setViewOffset(w, h, (.5 - free[0]) * w, (.5 - free[1]) * h, w, h); cam.updateProjectionMatrix(); },
+      S, hat: "none", calm: false,
+      set(who) { if (S.who === who) return; S.who = who; S.demo = 0; S.hold = 0; S.hop = 1; S.vt += 30; S.goT = S.goW = 10; S.tall = S.wide = 10; }, world(i) { S.world = i; },
+      /* free = where on the screen the runner may stand: middle x, middle y, how much of the height and how much of the width (0 to 1) */
+      size(w, h, free) { W = w; H = h; off = free; },
       drag(dx, dy) { S.held = true; S.hold = 4; S.goT = clamp(S.goT - dy * 260, 0, 230); S.goW = clamp(S.goW + dx * 260, 0, 230); }, drop() { S.held = false; },
       stage() { const n = S.tall + S.wide; let k = 0; GAME.nameAt.forEach((v, i) => { if (n >= v) k = i; }); return k; },
       update(dt) {
-        S.t += dt; if (!S.held) { S.hold -= dt; if (S.hold <= 0) { S.demo += dt; const u = (1 - Math.cos(S.demo * .55)) / 2, v = 10 + 105 * u ** 1.4; S.goT += (v - S.goT) * min(1, dt * 3); S.goW += (v - S.goW) * min(1, dt * 3); } }
-        for (const [k, v, g] of [["tall", "vt", "goT"], ["wide", "vw", "goW"]]) { S[v] += ((S[g] - S[k]) * 90 - S[v] * 9) * dt; S[k] = max(0, S[k] + S[v] * dt); }
-        S.hop = max(0, S.hop - dt * 2); S.blink -= dt; if (S.blink < -.12) S.blink = 2 + Math.random() * 3; const y = S.hop * (1 - S.hop) * 3;
-        clay.clear(); GAME.bodies[S.who](clay, S.tall, S.wide, { run: 0, phase: 0, t: S.t, wob: sin(S.t * 1.7) * .06, hat: this.hat, happy: S.held || S.hop > 0, wow: false, lookX: sin(S.t * .8) * .7, blink: S.blink < 0, grab: [0, 0], cheer: S.hop > 0 }); clay.show();
-        root.position.y = y; root.rotation.y = sin(S.t * .5) * .45; base.rotation.y = S.t * .2;
-        const h = GAME.height(S.tall) * (["ned", "bev", "gina"].includes(S.who) ? 1.12 : 1.04) + 1.3, half = max(2.2, GAME.girth(S.wide) * 2.2 + 1.6), v = tan(cam.fov * PI / 360), want = max(h / 2 / v / off[2], half / v / cam.aspect / (off[3] || .94)) + 1.5; S.d += (want - S.d) * min(1, dt * 4); S.h += (h - S.h) * min(1, dt * 4);
-        const my = S.h / 2 - .85; cam.position.set(0, my + S.d * .1, S.d); cam.lookAt(0, my, 0);
+        S.t += dt; if (!S.held) { S.hold -= dt; if (S.hold <= 0) { S.demo += dt; const u = (1 - cos(S.demo * .55)) / 2, v = 6 + 135 * u ** 1.4; S.goT += (v - S.goT) * min(1, dt * 3); S.goW += (v - S.goW) * min(1, dt * 3); } }
+        for (const [k, v, g] of [["tall", "vt", "goT"], ["wide", "vw", "goW"]]) { S[v] += ((S[g] - S[k]) * 110 - S[v] * 8) * dt; S[k] = max(0, S[k] + S[v] * dt); } S.hop = max(0, S.hop - dt * 2); S.blink -= dt; if (S.blink < -.12) S.blink = 2 + Math.random() * 3;
+      },
+      draw(x) {
+        const fh = off[2] * H, fw = (off[3] || .94) * W, feet = (off[1] + off[2] / 2) * H, hy = clamp(feet - fh * .1, H * .2, H * .8); GAME.backdrop(S.world, W, H, hy).draw(x, sin(S.t * .3) * 6, hy);
+        /* a small runner looks small and a giant fills the space */
+        const top = S.look.top * 1.05 + (this.hat === "none" ? .1 : .5) + 1.05, k = min(fh / max(top, 5.4), fw / max(S.look.half * 2 + .3, 5.6)); S.k += (k - S.k) * (set ? .08 : 1); set = true; const u = off[0] * W, v = feet - S.k * 1.05, lw = clamp(1.6 + S.look.top * S.k * .009, 2, 4.8); x.fillStyle = GAME.theme.ink; x.globalAlpha = .2; x.beginPath(); x.ellipse(u, v + S.k * 1.05, S.k * 3.1, S.k * .3, 0, 0, PI * 2); x.fill(); x.globalAlpha = 1;
+        const o = { wob: this.calm ? 0 : .3, seed: Math.floor(S.t * 8) % 5 }; tub(new GAME.Pen(x, u, v, S.k, lw, o)); const y = S.hop * (1 - S.hop) * 3, p = new GAME.Pen(x, u, v - y * S.k, S.k, lw, o), q = clamp((S.vt - S.vw * .5) * .002, -.12, .12); p.push(0, 0, 0, 1 - q * .6, 1 + q);
+        S.look = GAME.runners[S.who](p, S.tall, S.wide, { yaw: sin(S.t * .9) * .55, run: 0, phase: 0, t: S.t, lean: 0, wob: sin(S.t * 1.7) * .1, hat: this.hat, happy: S.held || S.hop > 0 || sin(S.t * .7) > .2, wow: S.held && S.tall + S.wide > 300, lookX: sin(S.t * .8) * .7, blink: S.blink < 0, grab: [0, 0], cheer: S.hop > 0 });
       }
     };
   };
-  /* Little pictures: a scene drawn onto a button */
-  GAME.snap = (renderer, canvas, fill, { back = "#bfe6ff", tall = 2, y = 0, turn = .35 } = {}) => {
-    const w = canvas.width, h = canvas.height, scene = new THREE.Scene(); scene.background = new THREE.Color(back); GAME.look.lights(scene); const clay = new GAME.Clay(13000), root = model(scene, clay); clay.clear(); const at = fill(clay); clay.show(); root.rotation.y = turn;
-    const cam = new THREE.PerspectiveCamera(26, w / h, .1, 100), d = tall / 2 / tan(13 * PI / 180), yy = at ?? y; cam.position.set(0, yy + tall * .06, d); cam.lookAt(0, yy, 0); const pr = renderer.getPixelRatio(), full = new THREE.Vector3(); full.x = renderer.domElement.width; full.y = renderer.domElement.height;
-    renderer.setScissorTest(true); renderer.setViewport(0, 0, w / pr, h / pr); renderer.setScissor(0, 0, w / pr, h / pr); renderer.render(scene, cam); canvas.getContext("2d").drawImage(renderer.domElement, 0, full.y - h, w, h, 0, 0, w, h); root.children[0].geometry.dispose();
-  };
+  /* Little pictures on the buttons. y = which height is in the middle, tall = how much height fits */
+  GAME.snap = (canvas, back, tall, y, fill) => { const x = canvas.getContext("2d"), w = canvas.width, h = canvas.height, k = h / tall; x.fillStyle = back; x.fillRect(0, 0, w, h); x.fillStyle = mix(back, "#ffffff", .4); for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2 + .2; x.beginPath(); x.moveTo(w / 2, h / 2); x.lineTo(w / 2 + cos(a) * w, h / 2 + sin(a) * w); x.lineTo(w / 2 + cos(a + .39) * w, h / 2 + sin(a + .39) * w); x.fill(); } fill(new GAME.Pen(x, w / 2, h / 2 + y * k, k, 4.2)); };
 }

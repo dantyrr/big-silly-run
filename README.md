@@ -4,7 +4,7 @@
 
 ![All eight runners, before and after growing](docs/runners.jpg)
 
-Run, pick your gates, and grow into something very, very silly. For 1 or 2 players, on a phone, tablet or computer.
+A hand-drawn cartoon race in pen and ink. Run, pick your gates, and grow into something very, very silly. For 1 or 2 players, on a phone, tablet or computer.
 No ads. Nothing to buy with real money. Works with no internet.
 
 ![The home screen, a run, a boss and Mustache Mo in space](docs/screens.jpg)
@@ -17,7 +17,7 @@ No ads. Nothing to buy with real money. Works with no internet.
    - **Blue ↕** changes how tall you are. **Orange ↔** changes how wide you are. **Red** makes you smaller.
    - **Purple ?** is a surprise, and about 2 out of 3 are good. **Green** turns tall into wide, or wide into tall.
 4. Watch the message at the bottom. **Walls** need you to be wide enough. **Pools** need you to be tall enough.
-5. At the end there is a boss. **Tap as fast as you can**, and send it flying down the rainbow.
+5. At the end there is a boss. **Tap as fast as you can** to wind up your punch, and send it flying down the rainbow. The number next to the bar shows how far it would go right now.
 
 **2 Players** splits the screen in half. Each player steers on their own half. On a keyboard, player 1 uses A and D and taps W, and player 2 uses the left and right arrows and taps the up arrow. Most gems wins.
 
@@ -39,7 +39,9 @@ On the home screen, drag your finger on the runner to stretch them.
 ## How the gems work
 
 - Pick up gems while you run. Smashing a wall or wading through a pool gives you 5 more.
-- The boss lands on a number from x1 to x10. **Your gems × that number = what you win.** The bigger you are, the farther it flies.
+- The boss lands on a number from x1 to x10. **Your gems × that number = what you win.**
+- How far it flies depends on your punch power, which is your size plus your taps. The card at the end shows both, and how much power x10 needs.
+- **x10 is rare on purpose.** It takes nearly perfect gates and very fast tapping. The bar leaks, and it leaks faster when it is nearly full.
 - If you shrink away to nothing, you keep the gems you picked up.
 - In the shop, gems buy hats (just for looks) and head starts (you begin every run a bit taller or wider).
 
@@ -60,7 +62,7 @@ Everything you may want to change is plain text:
 
 | File | What is in it |
 |---|---|
-| `config/balance.js` | Speed, gate numbers, how much bumps cost, prices |
+| `config/balance.js` | Speed, gate numbers, how much bumps cost, how hard x10 is (`topAt`, lower is easier), how big bodies get (`grow`), prices |
 | `config/theme.js` | Title, words, colors, your own sound files |
 | `data/characters.js` | Names, powers and the five names each runner gets |
 | `data/worlds.js` | The five worlds |
@@ -72,4 +74,4 @@ After a change, run `node tools/pack.js`. It rebuilds the single file and the of
 
 ## Made with
 
-[three.js](https://threejs.org) (MIT license) for the 3D, and the fonts Lilita One and Nunito (Open Font License). The licenses are in `lib/` and `fonts/`. All shapes, sounds and music are made by the game's own code.
+The fonts Ranchers and Nunito (Open Font License, the licenses are in `fonts/`). All drawings, sounds and music are made by the game's own code. The runners are drawn in `src/runners.js`, and the bosses, hats and scenery in `src/things.js`.

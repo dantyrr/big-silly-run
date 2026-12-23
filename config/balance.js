@@ -16,10 +16,16 @@ GAME.balance = {
   wallAt: 0.55,                      // 0 = walls and pools are easy, 1 = you must pick perfectly
 
   /* THE BOSS */
-  boss: { seconds: 3.4, perTap: 0.07, leak: 0.1, tapBonus: 0.5, topAt: 1.22 },   // topAt: how big a perfect run must be for x10 (lower = easier)
+  boss: {
+    seconds: 3.4,                    // how long you can tap
+    perTap: 0.07, leak: 0.1, leakHigh: 0.6,   // each tap fills the bar a little. It leaks, and leaks faster when it is nearly full
+    tapBonus: 0.5,                   // a full bar makes the punch this much stronger (.5 = half again)
+    topAt: 1.45,                     // punch power needed for x10, next to the size of a perfect run (lower = easier)
+    curve: 1.25                      // higher = the middle numbers get harder too
+  },
 
   /* HOW BIG BODIES GET. height goes from low to low + grow, slower and slower. */
-  body: { low: 1.7, grow: 6.4, tallEase: 135, wideEase: 110 },
+  body: { low: 0.8, grow: 9.2, tallEase: 105, wideEase: 95 },
 
   /* THE SHOP */
   boosts: {

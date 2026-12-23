@@ -27,6 +27,8 @@
       if (q.type === "pool") { q.done = true; r.pool = { q, ok: r.fits(q), deep: GAME.height(q.need) * .74, glub: 0 }; if (r.pool.ok) { r.gems += B.wallGems; emit("wade", { q, n: B.wallGems, fly: !!perk.fly }); } else { r.bumps++; emit("glub", { q }); r.pool.cost = Math.max(3, Math.round(Math.min((q.need - r.tall) * .5, r.size() * .3))); } }
       if (q.type === "jump") { q.done = true; r.air = q; emit("jump"); }
     }
+    const strength = () => { r.body = Math.round(r.size() * (perk.punch || 1)); r.taps = Math.round(r.body * B.boss.tapBonus * r.charge); r.power = r.body + r.taps; r.top = Math.round(map.par * B.boss.topAt); return 1 + 9 * clamp(r.power / r.top, 0, 1) ** B.boss.curve; };
+    r.guess = () => clamp(Math.floor(strength() + .001), 1, 10);   // how far the boss would fly right now
     r.go = () => { if (r.phase === "ready") { r.phase = "run"; emit("go"); } };
     r.tap = () => { if (r.phase === "boss") { r.charge = Math.min(1, r.charge + B.boss.perTap); emit("tap"); } };
     r.steer = x => { const m = GAME.HALF - r.half() * .55; r.goal = clamp(x, -m, m); };
@@ -54,9 +56,9 @@
         for (let i = r.gem; i < map.gems.length && map.gems[i].s < r.s + 1; i++) { const q = map.gems[i]; if (q.got || Math.abs(q.s - r.s) > .7 || Math.abs(q.x - r.x) > reach) continue; if (q.y > r.y + top + .5 || q.y + 1.2 < r.y) continue; q.got = true; r.gems++; emit("gem", { q }); }
         if (r.s >= map.end) { r.s = map.end; r.phase = "boss"; r.clock = 0; r.y = 0; r.air = r.pool = null; emit("boss"); }
       } else if (r.phase === "boss") {
-        r.x = lerp(r.x, 0, Math.min(1, dt * 5)); r.slide = 0; r.charge = Math.max(0, r.charge - B.boss.leak * dt);
+        r.x = lerp(r.x, 0, Math.min(1, dt * 5)); r.slide = 0; r.charge = Math.max(0, r.charge - (B.boss.leak + B.boss.leakHigh * r.charge) * dt);   // the fuller it is, the faster it leaks
         if (r.clock > B.boss.seconds) {
-          r.phase = "punch"; r.clock = 0; const power = r.size() * (1 + B.boss.tapBonus * r.charge) * (perk.punch || 1); r.far = 1 + 9 * clamp(power / (map.par * B.boss.topAt), 0, 1) ** 1.15; r.times = clamp(Math.floor(r.far + .001), 1, 10); r.prize = r.gems * r.times; emit("punch");
+          r.phase = "punch"; r.clock = 0; r.far = strength(); r.times = clamp(Math.floor(r.far + .001), 1, 10); r.prize = r.gems * r.times; emit("punch");
         }
       } else if (r.phase === "punch") { if (r.clock > .42) { r.phase = "fly"; r.clock = 0; r.flight = 1.1 + r.far * .17; emit("pow", { far: r.far }); } }
       else if (r.phase === "fly") { if (r.clock > r.flight) { r.phase = "won"; r.clock = 0; emit("won", { times: r.times, prize: r.prize }); } }
