@@ -1,0 +1,3 @@
+/* The few parts of three.js that the game uses. To rebuild lib/three.min.js:
+   npm pack three, then: npx esbuild tools/three-entry.js --bundle --minify --format=iife --global-name=THREE --outfile=lib/three.min.js */
+export { WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, InstancedMesh, BufferGeometry, BufferAttribute, PlaneGeometry, CircleGeometry, MeshToonMaterial, MeshBasicMaterial, ShaderMaterial, HemisphereLight, DirectionalLight, Fog, Color, Vector3, Matrix4, Quaternion, Euler, CanvasTexture, DataTexture, BackSide, DoubleSide, FrontSide, RedFormat, NearestFilter, LinearFilter, SRGBColorSpace, PCFShadowMap, DynamicDrawUsage } from "three";

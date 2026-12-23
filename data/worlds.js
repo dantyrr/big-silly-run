@@ -1,0 +1,9 @@
+/* THE WORLDS. sky = colors from top to bottom. track = two stripe colors, edge = the sides. pool = what's in the pools.
+   props = things beside the track (drawn in src/props.js). */
+GAME.worlds = [
+  { name: "Candy Clouds", sky: ["#4fb4ff", "#a5dcff", "#ffe1f1"], fog: "#ffd9ee", ground: "#ffb3d6", track: ["#ffe9c4", "#f9cf95"], edge: "#ff5fa2", pool: "#7a4a2a", poolName: "chocolate", wall: ["#e8a04c", "#d98a36"], props: ["lolly", "cane", "donut", "gumdrop"], boss: "gumball", bossName: "Grumpy Gumball", song: "run" },
+  { name: "Jungle Jumble", sky: ["#23b0a4", "#a6ecb4", "#fff3b8"], fog: "#cdf3b4", ground: "#4fb04a", track: ["#ffe6b0", "#f7d694"], edge: "#2f8f3c", pool: "#7b5a34", poolName: "mud", wall: ["#a9b0b4", "#8d969c"], props: ["palm", "bush", "totem", "flower"], boss: "snake", bossName: "Sir Hiss-a-lot", song: "jungle" },
+  { name: "Sunny Shore", sky: ["#1287e8", "#7fd3ff", "#fff0c2"], fog: "#c8ecff", ground: "#2fc4dd", track: ["#fff4d2", "#ffe6ad"], edge: "#ff9d2e", pool: "#20b4e8", poolName: "sea", wall: ["#f2cf83", "#e2b862"], props: ["palm", "umbrella", "castle", "ball"], boss: "crab", bossName: "Captain Crabby", song: "run" },
+  { name: "Frosty Peaks", sky: ["#4a6fe0", "#a9c8ff", "#ffffff"], fog: "#e4efff", ground: "#f4f9ff", track: ["#eaf4ff", "#cfe3fb"], edge: "#4d7be8", pool: "#6cc6f5", poolName: "ice water", wall: ["#a8ddf7", "#82c6ec"], props: ["pine", "snowman", "pine", "igloo"], boss: "yeti", bossName: "Yelly Yeti", song: "jungle" },
+  { name: "Outer Space", sky: ["#140a38", "#43208a", "#c04fc4"], fog: "#6a37a4", ground: "#5b3aa8", track: ["#e9dcff", "#cdb6fb"], edge: "#19d3c5", pool: "#63e04a", poolName: "slime", wall: ["#b9a3e6", "#9a80d4"], props: ["crystal", "rocket", "planet", "ufo"], boss: "blob", bossName: "Blorp the Blob", song: "space", stars: true }
+];

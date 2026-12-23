@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Big Silly Run</title>
+<meta name="description" content="Run, pick your gates and grow into something very, very silly. For 1 or 2 players. No ads.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5cc8ff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-mode="load">
+<canvas id="game" aria-label="The run"></canvas>
+<div id="huds"></div>
+<button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+<section id="home" hidden>
+  <header><h1>Big Silly Run</h1><h2 id="ask"></h2></header>
+  <div id="who"><b id="stageName"></b></div>
+  <div class="panel">
+    <div id="runners" role="group" aria-label="Pick a runner"></div>
+    <p id="about" aria-live="polite"></p>
+    <div id="levels"><button class="step" id="down" aria-label="Level before"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><b id="levelName"></b><span id="worldName"></span></div><button class="step" id="up" aria-label="Next level"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <div class="row" id="starts"><button class="go" id="play">Play</button><button class="go blue" id="duo">2 Players</button></div>
+    <div class="row small" id="extras"><button class="pill" id="toShop">Shop &nbsp;<i class="gem"></i><b id="purse"></b></button><button class="pill" id="sound"></button></div>
+    <button class="pill" id="undo" hidden>Back</button>
+  </div>
+</section>
+<section id="shop" hidden><div class="card wide">
+  <header><button class="pill" id="shopDone">Back</button><h2>Shop</h2><span class="pill still"><i class="gem"></i><b id="purse2"></b></span></header>
+  <p>Gems you win in runs buy these. No real money, ever.</p>
+  <h3>Head starts</h3><div class="row" id="boosts"></div>
+  <h3>Hats</h3><div id="hats"></div>
+</div></section>
+<section id="paused" hidden><div class="card"><h2>Tea break!</h2><p>Everybody freeze.</p><button class="go" id="resume">Keep running</button><div class="row small"><button class="pill" id="retry">Start over</button><button class="pill" id="leave">Home</button></div><button class="pill" id="sound2"></button></div></section>
+<section id="over" hidden><div class="card">
+  <h2 id="overTitle"></h2><p id="overNote"></p><div id="receipts"></div>
+  <button class="go" id="next"></button><div class="row small"><button class="pill" id="again">Run it again</button><button class="pill" id="homeBtn">Home</button></div>
+</div></section>
+<script src="lib/three.min.js"></script>
+<script src="config/theme.js"></script>
+<script src="config/balance.js"></script>
+<script src="data/characters.js"></script>
+<script src="data/worlds.js"></script>
+<script src="data/hats.js"></script>
+<script src="data/music.js"></script>
+<script src="src/util.js"></script>
+<script src="src/levels.js"></script>
+<script src="src/run.js"></script>
+<script src="src/clay.js"></script>
+<script src="src/look.js"></script>
+<script src="src/props.js"></script>
+<script src="src/bodies.js"></script>
+<script src="src/view.js"></script>
+<script src="src/home.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
