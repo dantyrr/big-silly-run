@@ -64,7 +64,7 @@ Everything you may want to change is plain text:
 |---|---|
 | `config/balance.js` | Speed, gate numbers, how much bumps cost, how hard x10 is (`topAt`, lower is easier), how big bodies get (`grow`), prices |
 | `config/theme.js` | Title, words, colors, your own sound files |
-| `data/characters.js` | Names, powers and the five names each runner gets |
+| `data/characters.js` | Names, powers, the five names each runner gets, and how see-through big ones get in front of a gate (`see`) |
 | `data/worlds.js` | The five worlds |
 | `data/hats.js` | Hats and prices |
 | `data/music.js` | The songs, as notes |

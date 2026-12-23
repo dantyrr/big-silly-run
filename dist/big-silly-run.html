@@ -165,17 +165,17 @@ GAME.balance = {
    tall, wide = extra size at the start. perk = what they are good at:
    reach (grabs gems from farther), smash (counts as wider at walls), sees (? gates show what's inside), shield (free bumps),
    punch (stronger boss punch), soft (bumps cost less, .5 = half), fly (flies over pools), tallGain (tall gates give more)
-   names = what they are called as they get bigger. shortLegs = tiny quick steps. up = the camera stands further back (normally 1.34), to see past a big head. peek = how far the head turns away from you (3.14 = all the way). */
+   names = what they are called as they get bigger. shortLegs = tiny quick steps. up = the camera stands further back (normally 1.34), to see past a big head. peek = how far the head turns away from you (3.14 = all the way). see = how see-through a big body gets in front of the next gate (0.01 = not at all, 1 = invisible, normally .5). */
 GAME.characters = {
   larry: { name: "Long Larry", she: false, tall: 5, wide: 0, perk: { reach: 2.3 }, power: "Long arms grab gems from far away", text: "Only his arms and legs grow. The rest of him stays put.",
     names: ["Regular Larry", "Lanky Larry", "Looong Larry", "Ladder Larry", "LAMPPOST LARRY"] },
-  betty: { name: "Buff Betty", she: true, tall: 0, wide: 5, perk: { punch: 1.2 }, power: "Super punch against the boss", text: "She just gets stronger, and stronger, and stronger.",
+  betty: { name: "Buff Betty", she: true, tall: 0, wide: 5, see: .62, perk: { punch: 1.2 }, power: "Super punch against the boss", text: "She just gets stronger, and stronger, and stronger.",
     names: ["Betty", "Gym Betty", "Buff Betty", "Beast Betty", "BETTY THE MOUNTAIN"] },
-  henry: { name: "Harry Henry", she: false, tall: 0, wide: 2, perk: { smash: 1.6 }, power: "Smashes walls that are too big for others", text: "The bigger he gets, the hairier he gets. And then...",
+  henry: { name: "Harry Henry", she: false, tall: 0, wide: 2, see: .62, perk: { smash: 1.6 }, power: "Smashes walls that are too big for others", text: "The bigger he gets, the hairier he gets. And then...",
     names: ["Office Henry", "Hairy Henry", "Chimpy Henry", "GORILLA HENRY", "KING HENRY"] },
-  dana: { name: "Dragon Dana", she: true, tall: 2, wide: 0, perk: { fly: true }, power: "Flies right over pools", text: "Is that a tail? Are those WINGS?",
+  dana: { name: "Dragon Dana", she: true, tall: 2, wide: 0, see: .62, perk: { fly: true }, power: "Flies right over pools", text: "Is that a tail? Are those WINGS?",
     names: ["Dana", "Scaly Dana", "Dragony Dana", "DRAGON DANA", "DANA THE MIGHTY"] },
-  ned: { name: "Noggin Ned", she: false, tall: 0, wide: 0, shortLegs: true, up: 1.5, peek: 2.0, perk: { sees: true }, power: "So smart he sees inside ? gates", text: "Big ideas need a big, big head.",
+  ned: { name: "Noggin Ned", she: false, tall: 0, wide: 0, shortLegs: true, up: 1.5, peek: 2.0, see: .74, perk: { sees: true }, power: "So smart he sees inside ? gates", text: "Big ideas need a big, big head.",
     names: ["Ned", "Noggin Ned", "Big Brain Ned", "Planet Ned", "NED THE MOON"] },
   bev: { name: "Beehive Bev", she: true, tall: 3, wide: 0, shortLegs: true, perk: { soft: 0.5 }, power: "Bouncy hair, so bumps cost half", text: "Her hair goes up. And up. And UP.",
     names: ["Bev", "Bouffant Bev", "Beehive Bev", "Skyscraper Bev", "BEV THE TOWER"] },
@@ -811,6 +811,8 @@ GAME.HALF = 3.2;
   GAME.stock = stock; GAME.bossSprite = bossSprite;
   const RAINBOW = ["#ff4b5c", "#ff8a1f", "#ffcf2e", "#8bd943", "#19c37d", "#19c3c9", "#1ea7ff", "#5f7bff", "#9b5cff", "#ff4fa0"], TILE = 5;
 
+  /* a black patch with soft edges, used as an eraser */
+  let spot = null; const softSpot = () => { if (spot) return spot; spot = document.createElement("canvas"); spot.width = spot.height = 96; const c = spot.getContext("2d"), d = c.createImageData(96, 96); for (let i = 0; i < 96 * 96; i++) { const e = min(i % 96, 95 - i % 96), f = min(floor(i / 96), 95 - floor(i / 96)); d.data[i * 4 + 3] = 255 * smooth(e / 14) * smooth(f / 14); } c.putImageData(d, 0, 0); return spot; };
   GAME.createView = (r, { hat = "none", calm = false, duo = false } = {}) => {
     const map = r.map, world = GAME.worlds[map.world], R = rng(r.level + 99), END = map.end, AWAY = END + 11, LAST = AWAY + TILE * 10, hero = r.hero, rows = []; let time = random() * 9, w = 400, h = 800, look = { top: 2, half: .6 }, view = null;
     /* the camera: x, height, where it is along the track, pixels for one unit at the runner */
@@ -866,13 +868,28 @@ GAME.HALF = 3.2;
       if (q.type === "pool") { const ok = !!r.fits(q), [px, py, k] = P(0, 0, q.s - .4); GAME.blit(x, frameSprite(), px, py, k, { a }); GAME.blit(x, signSprite(q, ok), px, py - k * 3.35, k * 1.15, { a, rot: sin(time * 2 + q.s) * .03 }); }
       if (q.type === "jump") { q.squash = max(0, (q.squash || 0) - dtNow * 3); const [px, py, k] = P(0, 0, q.s); GAME.blit(x, trampSprite(world.edge), px, py, k, { a, sy: 1 - q.squash * .7 }); }
     }
+    /* A big runner hides what is coming, so the ink goes thin right where the next gates, walls and traps are. */
+    const film = document.createElement("canvas"), fx = film.getContext("2d");
+    function seeThrough(x, u, v, k) {
+      const big = r.phase === "run" ? clamp((look.top - 2.4) / 1.3, 0, 1) : 0, spots = [];
+      if (big > 0) for (const q of map.items) { const d = q.s - r.s; if (q.done || q.type === "food" || d < .8 || d > 34) continue; const a = big * clamp((34 - d) / 8, 0, 1) * clamp((d - .8) / 2.5, 0, 1) * (hero.see || .5), A = P(-HX - .5, q.type === "pool" ? 4.4 : 3.5, q.s), B = P(HX + .5, -.25, q.s); if (a > .02) spots.push([A[0], A[1], B[0] - A[0], B[1] - A[1], a]); if (spots.length > 1) break; }
+      if (!spots.length) return runner(x, u, v, k);
+      /* only the patch around those spots is drawn on the film. The rest of the runner goes straight on the page. */
+      const m = x.getTransform(), z = m.a || 1, dx = m.e, dy = m.f; let L = 1e9, T = 1e9, Rt = -1e9, Bt = -1e9; for (const [a, b, c, e] of spots) { L = min(L, a - c * .14); T = min(T, b - e * .14); Rt = max(Rt, a + c * 1.14); Bt = max(Bt, b + e * 1.14); }
+      L = floor(max(0, L) * z + dx); T = floor(max(0, T) * z + dy); const W = Math.ceil(min(w, Rt) * z + dx) - L, Q = Math.ceil(min(h, Bt) * z + dy) - T; if (W < 2 || Q < 2) return runner(x, u, v, k);
+      const px = (L - dx) / z, py = (T - dy) / z, pw = W / z, ph = Q / z; if (film.width < W || film.height < Q) { film.width = max(film.width, W); film.height = max(film.height, Q); }
+      x.save(); x.beginPath(); x.rect(-9, -9, w + 18, h + 18); x.rect(px, py, pw, ph); x.clip("evenodd"); runner(x, u, v, k); x.restore();
+      fx.setTransform(1, 0, 0, 1, 0, 0); fx.clearRect(0, 0, W, Q); fx.save(); fx.beginPath(); fx.rect(0, 0, W, Q); fx.clip(); fx.setTransform(z, 0, 0, z, dx - L, dy - T); runner(fx, u, v, k);
+      fx.globalCompositeOperation = "destination-out"; for (const [a, b, c, e, f] of spots) { fx.globalAlpha = f; fx.drawImage(softSpot(), a - c * .14, b - e * .14, c * 1.28, e * 1.28); } fx.restore();
+      x.drawImage(film, 0, 0, W, Q, px, py, pw, ph);
+    }
     const things = []; const put = (s, f) => things.push({ s, f });
     function alongTheTrack(x, mine) {
       GAME.backdrop(map.world, w, h, cam.hy).draw(x, -cam.x * 5, cam.hy + cam.jy * .4); ground(x); track(x); { const f = x.createLinearGradient(0, cam.hy, 0, cam.hy + (cam.fy - cam.hy) * .2); f.addColorStop(0, world.fog); f.addColorStop(1, world.fog + "00"); x.fillStyle = f; x.globalAlpha = .75; x.fillRect(0, cam.hy + cam.jy * .4, w, (cam.fy - cam.hy) * .2); x.globalAlpha = 1; }
       things.length = 0; for (const p of props) { const s = p.s + floor((cam.s - p.s + 100 - 5) / 100) * 100; if (p.s > 0 || 1) put(s, () => { const d = s - cam.s, [u, v, k] = P(p.x, LOW, s), z = k * p.size; if (u < -z * 3 || u > w + z * 3) return; shadow(x, u, v, z * 1.3, z * .22, .16 * fade(d)); GAME.blit(x, stock("scenery", p.name), u, v, z, { a: fade(d), sx: p.x < 0 ? -1 : 1 }); }); }
       for (const q of map.items) if (q.s > cam.s - 3 && q.s < cam.s + 84) put(q.s + (q.type === "spinner" ? .01 : 0), () => item(x, q));
       for (const q of map.gems) if (!q.got && q.s > cam.s - 2 && q.s < cam.s + 70) put(q.s, () => { const [u, v, k] = P(q.x, q.y + sin(time * 3 + q.s) * .09, q.s), t = cos(time * 3 + q.s); if (!q.air && !q.high) shadow(x, u, P(q.x, 0, q.s)[1], k * .26, k * .07); GAME.blit(x, stock("things", "gem"), u, v, k * (q.high ? 1.45 : 1.15), { a: fade(q.s - cam.s), sx: .55 + .45 * abs(t) }); });
-      if (mine) put(r.s, () => { const [u, v, k] = P(r.x, r.y, r.s), g = P(r.x, 0, r.s); if (r.phase === "popped") return; if (!r.pool || r.y > 0) shadow(x, g[0], g[1], k * (.35 + look.half * .5), k * (.14 + look.half * .06), .24 / (1 + r.y * .4)); const wet = r.pool && !hero.perk.fly; if (wet) { const y = P(0, -.1, r.s)[1]; x.save(); x.beginPath(); x.rect(0, -h, w, h + y); x.clip(); } runner(x, u, v, k); if (wet) { x.restore(); const y = P(0, -.1, r.s)[1]; x.strokeStyle = WHITE; x.lineWidth = max(2, k * .08); for (const m of [1, 1.45]) { x.globalAlpha = 1.5 - m; x.beginPath(); x.ellipse(u, y, k * (look.half + .3) * m, k * .24 * m, 0, 0, TAU); x.stroke(); } x.globalAlpha = 1; } bubble(x, u, v, k); head = [u, v - look.top * k]; });
+      if (mine) put(r.s, () => { const [u, v, k] = P(r.x, r.y, r.s), g = P(r.x, 0, r.s); if (r.phase === "popped") return; if (!r.pool || r.y > 0) shadow(x, g[0], g[1], k * (.35 + look.half * .5), k * (.14 + look.half * .06), .24 / (1 + r.y * .4)); const wet = r.pool && !hero.perk.fly; if (wet) { const y = P(0, -.1, r.s)[1]; x.save(); x.beginPath(); x.rect(0, -h, w, h + y); x.clip(); } seeThrough(x, u, v, k); if (wet) { x.restore(); const y = P(0, -.1, r.s)[1]; x.strokeStyle = WHITE; x.lineWidth = max(2, k * .08); for (const m of [1, 1.45]) { x.globalAlpha = 1.5 - m; x.beginPath(); x.ellipse(u, y, k * (look.half + .3) * m, k * .24 * m, 0, 0, TAU); x.stroke(); } x.globalAlpha = 1; } bubble(x, u, v, k); head = [u, v - look.top * k]; });
       for (const b of bits) if (!b.px && b.s > cam.s - 1.1) put(b.s, () => { const [u, v, k] = P(b.x, b.y, b.s); bit(x, b, u, v, min(k, cam.S * 1.05)); });
       if (!B.gone) put(B.s, () => boss(x)); things.sort((a, b) => b.s - a.s); for (const t of things) t.f();
     }
@@ -899,7 +916,7 @@ GAME.HALF = 3.2;
     const iris = () => { const p = r.phase; return p === "run" ? clamp((END - r.s) / 3, 0, 1) : p === "boss" ? clamp(r.clock / .32, 0, 1) : p === "won" ? r.clock < 1.05 ? clamp((1.05 - r.clock) / .22, 0, 1) : clamp((r.clock - 1.05) / .3, 0, 1) : 1; };
     let free = null;
     const api = {
-      S, boss: B, cam, say, burst, get look() { return look; }, resize(a, b) { if (a === w && b === h) return; w = a; h = b; D.set = F.set = false; }, free(v) { free = v; }, dispose() {},
+      S, boss: B, cam, say, burst, get look() { return look; }, resize(a, b) { if (a === w && b === h) return; w = a; h = b; D.set = F.set = false; }, free(v) { free = v; }, dispose() { film.width = film.height = 0; },
       react(e) {
         const top = look.top + r.y; S.face = max(S.face, { stage: 1.3, bump: .7, smash: .8, crash: .9, wade: .8, glub: 1.2, jump: 1.2, saved: .7 }[e.type] || 0);
         switch (e.type) {
