@@ -8,6 +8,7 @@ GAME.balance = {
   /* GATES. The numbers on them grow a little every level. */
   gate: { low: 6, high: 14, growPerLevel: 0.06, growMax: 3 },
   mysteryGood: 0.65,                 // how often a ? gate is a good surprise
+  switchGates: 2,                    // SWITCH gates in one level: 1 from level 2, up to this many from level 6 (0 = none)
   food: 2,                           // what one carrot or cupcake gives you
 
   /* BUMPS: what a hammer, spinner, zapper or prickly thing costs you */
@@ -25,7 +26,7 @@ GAME.balance = {
   },
 
   /* HOW BIG BODIES GET. height goes from low to low + grow, slower and slower. */
-  body: { low: 0.8, grow: 9.2, tallEase: 105, wideEase: 95 },
+  body: { low: 0.8, grow: 9.2, tallEase: 105, wideEase: 95, wideLift: 0.16 },   // wideLift = getting wide also makes you look this much taller
 
   /* THE SHOP */
   boosts: {

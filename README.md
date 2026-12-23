@@ -7,15 +7,18 @@
 A hand-drawn cartoon race in pen and ink. Run, pick your gates, and grow into something very, very silly. For 1 or 2 players, on a phone, tablet or computer.
 No ads. Nothing to buy with real money. Works with no internet.
 
-![The home screen, a run, a boss and Mustache Mo in space](docs/screens.jpg)
+![The home screen, Long Larry before and after a SWITCH gate, and a very wide Noggin Ned at the boss](docs/screens.jpg)
 
 ## How to play
 
 1. Pick a runner and press **Play**.
 2. **Slide your finger** left and right to steer. On a computer, use the mouse, the arrow keys, or A and D.
 3. Run through the gates that make you bigger.
-   - **Blue ↕** changes how tall you are. **Orange ↔** changes how wide you are. **Red** makes you smaller.
-   - **Purple ?** is a surprise, and about 2 out of 3 are good. **Green** turns tall into wide, or wide into tall.
+   - **Blue ↕** makes you taller. **Orange ↔** makes you wider. **Red** with a minus makes you smaller.
+   - **Tall only** pulls you up like taffy, as thin as a toothpick. **Wide only** pulls you apart like a pancake. Do both to get big all over.
+   - **Dark red SQUISH** pushes some of your height out to the sides. **Green STRETCH** pulls some of your width up into height.
+   - **Yellow SWITCH** swaps your height and your width. It's handy when the next wall or pool needs the other one.
+   - **Purple ?** is a surprise, and about 2 out of 3 are good.
 4. Watch the message at the bottom. **Walls** need you to be wide enough. **Pools** need you to be tall enough.
 5. At the end there is a boss. **Tap as fast as you can** to wind up your punch, and send it flying down the rainbow. The number next to the bar shows how far it would go right now.
 
@@ -62,9 +65,9 @@ Everything you may want to change is plain text:
 
 | File | What is in it |
 |---|---|
-| `config/balance.js` | Speed, gate numbers, how much bumps cost, how hard x10 is (`topAt`, lower is easier), how big bodies get (`grow`), prices |
+| `config/balance.js` | Speed, gate numbers, how much bumps cost, how hard x10 is (`topAt`, lower is easier), how big bodies get (`grow`), how many SWITCH gates a level has (`switchGates`), prices |
 | `config/theme.js` | Title, words, colors, your own sound files |
-| `data/characters.js` | Names, powers, the five names each runner gets, and how see-through big ones get in front of a gate (`see`) |
+| `data/characters.js` | Names, powers, the five names each runner gets, how thin and how wide each one can be pulled (`stretch`), and how see-through big ones get in front of a gate (`see`) |
 | `data/worlds.js` | The five worlds |
 | `data/hats.js` | Hats and prices |
 | `data/music.js` | The songs, as notes |

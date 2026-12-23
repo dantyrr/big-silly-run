@@ -11,9 +11,9 @@
     r.doorAt = q => { const off = q.moves ? Math.sin(r.t * q.moves + q.phase) * 2.1 : 0; return { off, d: q.doors.reduce((a, b) => Math.abs(b.x + off - r.x) < Math.abs(a.x + off - r.x) ? b : a) }; };
     r.hammerX = q => Math.sin(r.t * q.fast + q.phase) * q.swing; r.spin = q => r.t * q.fast + q.phase;
 
-    function set(tall, wide, why) {
+    function set(tall, wide, why, kind) {
       tall = Math.max(0, Math.round(tall)); wide = Math.max(0, Math.round(wide)); const dt = tall - r.tall, dw = wide - r.wide; r.tall = tall; r.wide = wide; r.biggest = Math.max(r.biggest, r.size());
-      emit("size", { tall: dt, wide: dw, why }); const k = r.stage(); if (k !== stage) { emit("stage", { up: k > stage, stage: k, name: hero.names[k] }); stage = k; }
+      emit("size", { tall: dt, wide: dw, why, kind }); const k = r.stage(); if (k !== stage) { emit("stage", { up: k > stage, stage: k, name: hero.names[k] }); stage = k; }
       if (r.size() <= 0) { r.phase = "popped"; r.clock = 0; emit("popped"); }
     }
     function lose(n, why) { if (r.tall >= r.wide) { const a = Math.min(r.tall, n); set(r.tall - a, r.wide - Math.min(r.wide, n - a), why); } else { const a = Math.min(r.wide, n); set(r.tall - Math.min(r.tall, n - a), r.wide - a, why); } }
@@ -22,7 +22,7 @@
       r.bumps++; r.slow = .35; emit("bump", { what: q.type, at: x }); lose(Math.max(1, Math.round(q.lose * (perk.soft || 1))), "bump");
     }
     function meet(q) {   // the runner has just reached this thing
-      if (q.type === "gates") { const { d, off } = r.doorAt(q); q.done = true; q.took = d; q.off = off; const [t, w] = GAME.gateMath(d, r.tall, r.wide, perk), good = t + w >= r.size(); emit("gate", { d, good }); set(t, w, "gate"); }
+      if (q.type === "gates") { const { d, off } = r.doorAt(q); q.done = true; q.took = d; q.off = off; const [t, w] = GAME.gateMath(d, r.tall, r.wide, perk), good = t + w >= r.size(); emit("gate", { d, good }); set(t, w, "gate", d.kind); }
       if (q.type === "wall") { q.done = true; if (r.fits(q)) { r.gems += B.wallGems; emit("smash", { q, n: B.wallGems }); } else { const n = Math.max(3, Math.round(Math.min((q.need - r.wide) * .5, r.size() * .3))); r.slow = .8; r.bumps++; emit("crash", { q }); lose(n, "wall"); } }
       if (q.type === "pool") { q.done = true; r.pool = { q, ok: r.fits(q), deep: GAME.height(q.need) * .74, glub: 0 }; if (r.pool.ok) { r.gems += B.wallGems; emit("wade", { q, n: B.wallGems, fly: !!perk.fly }); } else { r.bumps++; emit("glub", { q }); r.pool.cost = Math.max(3, Math.round(Math.min((q.need - r.tall) * .5, r.size() * .3))); } }
       if (q.type === "jump") { q.done = true; r.air = q; emit("jump"); }

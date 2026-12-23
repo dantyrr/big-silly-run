@@ -3,7 +3,7 @@ window.GAME = window.GAME || {};
 GAME.theme = {
   title: "Big Silly Run",
   ink: "#2b1838",
-  colors: { tall: "#1ea7ff", wide: "#ff8a1f", bad: "#ff3d5a", mystery: "#9b5cff", swap: "#19c37d", gem: "#ff4fa0" },
+  colors: { tall: "#1ea7ff", wide: "#ff8a1f", bad: "#ff3d5a", mystery: "#9b5cff", squish: "#c4162f", stretch: "#19c37d", switch: "#ffc61a", gem: "#ff4fa0" },
   /* Use your own recordings: put a file in a "sounds" folder and write for example  gem: "sounds/ding.mp3" */
   sounds: {},
   words: {

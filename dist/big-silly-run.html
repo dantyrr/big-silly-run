@@ -111,7 +111,7 @@ window.GAME = window.GAME || {};
 GAME.theme = {
   title: "Big Silly Run",
   ink: "#2b1838",
-  colors: { tall: "#1ea7ff", wide: "#ff8a1f", bad: "#ff3d5a", mystery: "#9b5cff", swap: "#19c37d", gem: "#ff4fa0" },
+  colors: { tall: "#1ea7ff", wide: "#ff8a1f", bad: "#ff3d5a", mystery: "#9b5cff", squish: "#c4162f", stretch: "#19c37d", switch: "#ffc61a", gem: "#ff4fa0" },
   /* Use your own recordings: put a file in a "sounds" folder and write for example  gem: "sounds/ding.mp3" */
   sounds: {},
   words: {
@@ -134,6 +134,7 @@ GAME.balance = {
   /* GATES. The numbers on them grow a little every level. */
   gate: { low: 6, high: 14, growPerLevel: 0.06, growMax: 3 },
   mysteryGood: 0.65,                 // how often a ? gate is a good surprise
+  switchGates: 2,                    // SWITCH gates in one level: 1 from level 2, up to this many from level 6 (0 = none)
   food: 2,                           // what one carrot or cupcake gives you
 
   /* BUMPS: what a hammer, spinner, zapper or prickly thing costs you */
@@ -151,7 +152,7 @@ GAME.balance = {
   },
 
   /* HOW BIG BODIES GET. height goes from low to low + grow, slower and slower. */
-  body: { low: 0.8, grow: 9.2, tallEase: 105, wideEase: 95 },
+  body: { low: 0.8, grow: 9.2, tallEase: 105, wideEase: 95, wideLift: 0.16 },   // wideLift = getting wide also makes you look this much taller
 
   /* THE SHOP */
   boosts: {
@@ -165,23 +166,23 @@ GAME.balance = {
    tall, wide = extra size at the start. perk = what they are good at:
    reach (grabs gems from farther), smash (counts as wider at walls), sees (? gates show what's inside), shield (free bumps),
    punch (stronger boss punch), soft (bumps cost less, .5 = half), fly (flies over pools), tallGain (tall gates give more)
-   names = what they are called as they get bigger. shortLegs = tiny quick steps. up = the camera stands further back (normally 1.34), to see past a big head. peek = how far the head turns away from you (3.14 = all the way). see = how see-through a big body gets in front of the next gate (0.01 = not at all, 1 = invisible, normally .5). */
+   names = what they are called as they get bigger. shortLegs = tiny quick steps. up = the camera stands further back (normally 1.34), to see past a big head. peek = how far the head turns away from you (3.14 = all the way). stretch = the thinnest and the fattest a body can be pulled (1 = normal). see = how see-through a big body gets in front of the next gate (0.01 = not at all, 1 = invisible, normally .5). */
 GAME.characters = {
-  larry: { name: "Long Larry", she: false, tall: 5, wide: 0, perk: { reach: 2.3 }, power: "Long arms grab gems from far away", text: "Only his arms and legs grow. The rest of him stays put.",
+  larry: { name: "Long Larry", she: false, tall: 5, wide: 0, stretch: [.24, 2.6], perk: { reach: 2.3 }, power: "Long arms grab gems from far away", text: "Only his arms and legs grow. The rest of him stays put.",
     names: ["Regular Larry", "Lanky Larry", "Looong Larry", "Ladder Larry", "LAMPPOST LARRY"] },
-  betty: { name: "Buff Betty", she: true, tall: 0, wide: 5, see: .62, perk: { punch: 1.2 }, power: "Super punch against the boss", text: "She just gets stronger, and stronger, and stronger.",
+  betty: { name: "Buff Betty", she: true, tall: 0, wide: 5, see: .62, stretch: [.2, 1.85], perk: { punch: 1.2 }, power: "Super punch against the boss", text: "She just gets stronger, and stronger, and stronger.",
     names: ["Betty", "Gym Betty", "Buff Betty", "Beast Betty", "BETTY THE MOUNTAIN"] },
-  henry: { name: "Harry Henry", she: false, tall: 0, wide: 2, see: .62, perk: { smash: 1.6 }, power: "Smashes walls that are too big for others", text: "The bigger he gets, the hairier he gets. And then...",
+  henry: { name: "Harry Henry", she: false, tall: 0, wide: 2, see: .62, stretch: [.2, 1.6], perk: { smash: 1.6 }, power: "Smashes walls that are too big for others", text: "The bigger he gets, the hairier he gets. And then...",
     names: ["Office Henry", "Hairy Henry", "Chimpy Henry", "GORILLA HENRY", "KING HENRY"] },
-  dana: { name: "Dragon Dana", she: true, tall: 2, wide: 0, see: .62, perk: { fly: true }, power: "Flies right over pools", text: "Is that a tail? Are those WINGS?",
+  dana: { name: "Dragon Dana", she: true, tall: 2, wide: 0, see: .62, stretch: [.2, 1.9], perk: { fly: true }, power: "Flies right over pools", text: "Is that a tail? Are those WINGS?",
     names: ["Dana", "Scaly Dana", "Dragony Dana", "DRAGON DANA", "DANA THE MIGHTY"] },
-  ned: { name: "Noggin Ned", she: false, tall: 0, wide: 0, shortLegs: true, up: 1.5, peek: 2.0, see: .74, perk: { sees: true }, power: "So smart he sees inside ? gates", text: "Big ideas need a big, big head.",
+  ned: { name: "Noggin Ned", she: false, tall: 0, wide: 0, shortLegs: true, up: 1.5, peek: 2.0, see: .74, stretch: [.2, 1.62], perk: { sees: true }, power: "So smart he sees inside ? gates", text: "Big ideas need a big, big head.",
     names: ["Ned", "Noggin Ned", "Big Brain Ned", "Planet Ned", "NED THE MOON"] },
-  bev: { name: "Beehive Bev", she: true, tall: 3, wide: 0, shortLegs: true, perk: { soft: 0.5 }, power: "Bouncy hair, so bumps cost half", text: "Her hair goes up. And up. And UP.",
+  bev: { name: "Beehive Bev", she: true, tall: 3, wide: 0, shortLegs: true, stretch: [.32, 2.3], perk: { soft: 0.5 }, power: "Bouncy hair, so bumps cost half", text: "Her hair goes up. And up. And UP.",
     names: ["Bev", "Bouffant Bev", "Beehive Bev", "Skyscraper Bev", "BEV THE TOWER"] },
-  mo: { name: "Mustache Mo", she: false, tall: 0, wide: 3, perk: { shield: 2 }, power: "His mustache blocks the first 2 bumps", text: "His mustache gets so big that it does the walking.",
+  mo: { name: "Mustache Mo", she: false, tall: 0, wide: 3, stretch: [.3, 1.35], perk: { shield: 2 }, power: "His mustache blocks the first 2 bumps", text: "His mustache gets so big that it does the walking.",
     names: ["Mild Mo", "Mustache Mo", "Handlebar Mo", "Walrus Mo", "MO THE MAGNIFICENT"] },
-  gina: { name: "Giraffe Gina", she: true, tall: 4, wide: 0, shortLegs: true, perk: { tallGain: 1.25 }, power: "Tall gates give her a quarter extra", text: "How's the weather up there, Gina?",
+  gina: { name: "Giraffe Gina", she: true, tall: 4, wide: 0, shortLegs: true, stretch: [.32, 2.6], perk: { tallGain: 1.25 }, power: "Tall gates give her a quarter extra", text: "How's the weather up there, Gina?",
     names: ["Gina", "Stretchy Gina", "Spotty Gina", "GIRAFFE GINA", "GINA OF THE CLOUDS"] }
 };
 GAME.nameAt = [0, 45, 90, 150, 230];   // tall + wide needed for each of the five names
@@ -273,6 +274,7 @@ GAME.HALF = 3.2;
     const kind = d.kind === "mystery" ? d.inside.kind : d.kind, op = d.kind === "mystery" ? d.inside.op : d.op, n = d.kind === "mystery" ? d.inside.n : d.n;
     if (kind === "squish") { const k = Math.min(n, tall); return [tall - k, wide + k]; }
     if (kind === "stretch") { const k = Math.min(n, wide); return [tall + k, wide - k]; }
+    if (kind === "switch") return [wide, tall];
     const f = v => op === "x" ? v * n : op === "-" ? Math.max(0, v - n) : v + n, was = kind === "tall" ? tall : wide; let now = f(was);
     if (kind === "tall" && now > was) now = was + Math.round((now - was) * (perk.tallGain || 1));
     return kind === "tall" ? [now, wide] : [tall, now];
@@ -284,9 +286,12 @@ GAME.HALF = 3.2;
     const num = k => Math.max(2, Math.round((B.gate.low + R() * (B.gate.high - B.gate.low)) * v * k)), gem = (x, at, y = 0, more) => gems.push({ x: clamp(x, -hx + .5, hx - .5), s: at, y, ...more });
     const rowOfGems = (x, at, n) => { const swing = R() < .5 ? R() * 1.6 : 0; for (let i = 0; i < n; i++) gem(x + Math.sin(i * .9) * swing, at + i * 1.3); };
 
+    /* which pairs of gates get a SWITCH. Never the first pair, and never two in a row */
+    const switches = new Set(), S = rng(level * 104729 + 5 + salt); let gateCount = 0; for (let i = 0, n = later(6) ? B.switchGates : later(2) ? Math.min(1, B.switchGates) : 0; i < 40 && switches.size < n; i++) { const g = 1 + Math.floor(S() * (chunks * 2 - 1)); if (!switches.has(g - 1) && !switches.has(g + 1)) switches.add(g); }
     function gates(k) {
       const good = (kind, f = 1) => ({ kind, op: "+", n: num(k * f) }), bad = kind => ({ kind, op: "-", n: num(k * .8) }), any = () => R() < .5 ? "tall" : "wide"; let doors, moves = 0, roll = R();
-      if (later(5) && roll < .16) { const w = any(); doors = [bad(w), good(any(), 1.5), bad(w)]; moves = .7 + R() * .5; }
+      if (switches.has(gateCount++)) doors = [{ kind: "switch", op: "", n: 0 }, R() < .4 ? bad(any()) : good(any(), .7)];   // tall and wide trade places
+      else if (later(5) && roll < .16) { const w = any(); doors = [bad(w), good(any(), 1.5), bad(w)]; moves = .7 + R() * .5; }
       else if (later(3) && roll < .3) doors = [{ kind: R() < .5 ? "squish" : "stretch", op: "", n: num(k * 1.1) }, good(any(), .8)];
       else if (later(4) && roll < .46) { const w = any(); doors = [{ kind: "mystery", inside: R() < B.mysteryGood ? { kind: w, op: "+", n: num(k * 1.9) } : { kind: w, op: "-", n: num(k * .7) } }, good(any(), .7)]; }
       else if (later(5) && roll < .56) { const w = any(); doors = [{ kind: w, op: "x", n: R() < .75 ? 1.5 : 2 }, good(w === "tall" ? "wide" : "tall", 1.2)]; }
@@ -337,9 +342,9 @@ GAME.HALF = 3.2;
     r.doorAt = q => { const off = q.moves ? Math.sin(r.t * q.moves + q.phase) * 2.1 : 0; return { off, d: q.doors.reduce((a, b) => Math.abs(b.x + off - r.x) < Math.abs(a.x + off - r.x) ? b : a) }; };
     r.hammerX = q => Math.sin(r.t * q.fast + q.phase) * q.swing; r.spin = q => r.t * q.fast + q.phase;
 
-    function set(tall, wide, why) {
+    function set(tall, wide, why, kind) {
       tall = Math.max(0, Math.round(tall)); wide = Math.max(0, Math.round(wide)); const dt = tall - r.tall, dw = wide - r.wide; r.tall = tall; r.wide = wide; r.biggest = Math.max(r.biggest, r.size());
-      emit("size", { tall: dt, wide: dw, why }); const k = r.stage(); if (k !== stage) { emit("stage", { up: k > stage, stage: k, name: hero.names[k] }); stage = k; }
+      emit("size", { tall: dt, wide: dw, why, kind }); const k = r.stage(); if (k !== stage) { emit("stage", { up: k > stage, stage: k, name: hero.names[k] }); stage = k; }
       if (r.size() <= 0) { r.phase = "popped"; r.clock = 0; emit("popped"); }
     }
     function lose(n, why) { if (r.tall >= r.wide) { const a = Math.min(r.tall, n); set(r.tall - a, r.wide - Math.min(r.wide, n - a), why); } else { const a = Math.min(r.wide, n); set(r.tall - Math.min(r.tall, n - a), r.wide - a, why); } }
@@ -348,7 +353,7 @@ GAME.HALF = 3.2;
       r.bumps++; r.slow = .35; emit("bump", { what: q.type, at: x }); lose(Math.max(1, Math.round(q.lose * (perk.soft || 1))), "bump");
     }
     function meet(q) {   // the runner has just reached this thing
-      if (q.type === "gates") { const { d, off } = r.doorAt(q); q.done = true; q.took = d; q.off = off; const [t, w] = GAME.gateMath(d, r.tall, r.wide, perk), good = t + w >= r.size(); emit("gate", { d, good }); set(t, w, "gate"); }
+      if (q.type === "gates") { const { d, off } = r.doorAt(q); q.done = true; q.took = d; q.off = off; const [t, w] = GAME.gateMath(d, r.tall, r.wide, perk), good = t + w >= r.size(); emit("gate", { d, good }); set(t, w, "gate", d.kind); }
       if (q.type === "wall") { q.done = true; if (r.fits(q)) { r.gems += B.wallGems; emit("smash", { q, n: B.wallGems }); } else { const n = Math.max(3, Math.round(Math.min((q.need - r.wide) * .5, r.size() * .3))); r.slow = .8; r.bumps++; emit("crash", { q }); lose(n, "wall"); } }
       if (q.type === "pool") { q.done = true; r.pool = { q, ok: r.fits(q), deep: GAME.height(q.need) * .74, glub: 0 }; if (r.pool.ok) { r.gems += B.wallGems; emit("wade", { q, n: B.wallGems, fly: !!perk.fly }); } else { r.bumps++; emit("glub", { q }); r.pool.cost = Math.max(3, Math.round(Math.min((q.need - r.tall) * .5, r.size() * .3))); } }
       if (q.type === "jump") { q.done = true; r.air = q; emit("jump"); }
@@ -492,6 +497,11 @@ GAME.HALF = 3.2;
 
   GAME.head = head;
 
+  /* A runner is drawn like taffy: squeezed thin or pulled wide (see the bottom of this file). Faces, hands and shoes give in less.
+     give: 0 = keeps its shape, 1 = stretches just as much as the body. It stands on its lowest point, or with mid it stays put in the middle. */
+  const pull = p => hypot(p.m[0], p.m[1]) / hypot(p.m[2], p.m[3]);
+  function face(p, give, x, y, rot, s, fn, mid = 0) { const c = pull(p) ** (give - 1), cx = c ** .6, cy = c ** -.4, [u, v] = Array.isArray(s) ? s : [s, s]; p.at(x, y - (mid ? 0 : v * (1 - cy)), rot, [u * cx, v * cy], fn); }
+
   /* ---------- hands, shoes, arms, legs ---------- */
   function fist(p, x, y, r, color, i = 1) { p.group(() => { p.ell(x, y, r, r * .95, color); p.ell(x - i * r * .75, y + r * .35, r * .42, r * .34, color, { rot: -i * .5 }); }); for (const k of [-.28, .12, .5]) p.line([[x + i * r * k, y - r * .82], [x + i * r * (k + .03), y - r * .3]], .75); }
   function palm(p, x, y, r, color, ang = PI / 2) { p.at(x, y, ang - PI / 2, 1, () => p.group(() => { for (const [a, l] of [[-.62, 1.75], [0, 2.0], [.55, 1.75], [1.75, 1.35]]) p.limb([[0, 0], [sin(-a) * r * l * .6, cos(a) * r * l * .6], [sin(-a) * r * l, cos(a) * r * l]], r * .34, color, { n: 3 }); p.ell(0, 0, r * .9, r * .9, color); })); }
@@ -518,13 +528,13 @@ GAME.HALF = 3.2;
   function arm(p, q, i, D) {
     const [e, h] = reach(q, i, D.A), sx = i * D.x, big = i < 0 ? 1 + (q.charge || 0) * 1.1 + (q.punch > .3 ? 1.9 : 0) : 1, wave = D.wave || 0, W = u => wave * sin(q.t * 7 + u * 5 + i) * D.A * u, pts = wave ? [[sx, D.y], [sx + e[0] * .5, D.y + e[1] * .5 + W(.3)], [sx + e[0] + W(.5) * i, D.y + e[1]], [sx + (e[0] + h[0]) / 2 + W(.8) * .8, D.y + (e[1] + h[1]) / 2], [sx + h[0], D.y + h[1]]] : [[sx, D.y], [sx + e[0], D.y + e[1]], [sx + h[0], D.y + h[1]]];
     p.limb(pts, D.r, D.parts, { n: 6 }); const x = sx + h[0], y = D.y + h[1], r = D.hr * big; if (i < 0 && (q.charge > 0 || q.punch > 0)) q.fist = [...p.X(x, y), r * p.k]; D.over?.(p, i, sx, D.y, e, h);
-    if ((q.cheer || q.air || q.grab?.[i > 0 ? 1 : 0] > .1) && !q.flex) palm(p, x, y, r * .8, D.hand, atan2(h[1] - e[1], h[0] - e[0])); else fist(p, x, y, r, D.hand, i); return [x, y, r];
+    if ((q.cheer || q.air || q.grab?.[i > 0 ? 1 : 0] > .1) && !q.flex) face(p, .3, x, y, 0, 1, () => palm(p, 0, 0, r * .8, D.hand, atan2(h[1] - e[1], h[0] - e[0])), 1); else face(p, .3, x, y, 0, 1, () => fist(p, 0, 0, r, D.hand, i), 1); return [x, y, r];
   }
   /* D: x hip, y hip height, r list, parts, stance, sr shoe size, shoe color, bend */
   function legs(p, q, D) {
-    const out = [], L = D.y, jump = q.air || q.fly; for (const i of [-1, 1]) { const s = sin(q.phase + (i > 0 ? 0 : PI)), lift = jump ? .35 + .1 * i * sin(q.t * 12) : q.run * max(0, s), st = D.stance ?? D.x * 1.15, fx = i * (st + lift * D.sr * .5), fy = lift * L * (D.up ?? .42), kx = i * (st + L * (D.bend ?? .1) * (.35 + 1.7 * lift)), ky = lerp(L * .52, L * .66, lift);
+    const out = [], L = D.y, jump = q.air || q.fly, a = max(1, pull(p)), R = [].concat(D.r).map((v, i, l) => v * a ** (i === l.length - 1 ? -.85 : -.3)); for (const i of [-1, 1]) { const s = sin(q.phase + (i > 0 ? 0 : PI)), lift = jump ? .35 + .1 * i * sin(q.t * 12) : q.run * max(0, s), st = D.stance ?? D.x * 1.15, fx = i * (st + lift * D.sr * .5), fy = lift * L * (D.up ?? .42), kx = i * (st + L * (D.bend ?? .1) * (.35 + 1.7 * lift)), ky = lerp(L * .52, L * .66, lift);
       const pts = D.wave ? [[i * D.x, L], [i * D.x + (kx - i * D.x) * .7 + D.wave * L * sin(q.t * 5 + i), L * .76 + fy * .1], [kx, ky], [lerp(kx, fx, .6) - D.wave * L * sin(q.t * 5 + i + 1), lerp(ky, fy, .55)], [fx, fy + D.sr * .7]] : [[i * D.x, L], [kx, ky], [fx, fy + D.sr * .7]];
-      p.limb(pts, D.r, D.parts, { n: 6 }); D.over?.(p, i, kx, ky); if (D.foot) D.foot(p, fx, fy, D.sr, i, q, lift); else shoe(p, fx, fy, D.sr, D.shoe, i, q, lift, D.sole); out.push([fx, fy]); }
+      p.limb(pts, R, D.parts, { n: 6 }); D.over?.(p, i, kx, ky); if (D.foot) D.foot(p, fx, fy, D.sr, i, q, lift); else face(p, .3, fx, fy + 1, 0, 1, () => shoe(p, 0, -1, D.sr, D.shoe, i, q, lift, D.sole)); out.push([fx, fy]); }
     return out;
   }
   const spikes = (p, list, color) => { for (const [x, y, a, r] of list) p.shape([[x + cos(a + 2) * r * .5, y + sin(a + 2) * r * .5, 1], [x + cos(a + .35) * r * 1.1, y + sin(a + .35) * r * 1.1, 1], [x + cos(a + .1) * r * .55, y + sin(a + .1) * r * .55, 1], [x + cos(a) * r * 1.5, y + sin(a) * r * 1.5, 1], [x + cos(a - .3) * r * .5, y + sin(a - .3) * r * .5, 1], [x + cos(a - .55) * r * 1.05, y + sin(a - .55) * r * 1.05, 1], [x + cos(a - 2) * r * .5, y + sin(a - 2) * r * .5, 1]], color, { w: .8 }); };
@@ -540,7 +550,7 @@ GAME.HALF = 3.2;
         legs(p, q, { x: .12 + r * .35, y: leg, r: [r * 1.05, r * .92, r * 1.22, r * .9, r * .8], parts: [[clamp(.42 / leg, .1, .3), "#2f62c9"], [clamp(1 - .32 / leg, .5, .92), skin], [1, WHITE]], sr: .165 + .2 * g + leg * .024, shoe: "#e8313f", bend: .2, up: .5, stance: .16 + r * .9, wave: leg > 1.2 ? .025 : 0, over: (p, i, x, y) => leg > 1 && p.line([[x - r * .5, y + r * .3], [x, y - r * .25], [x + r * .5, y + r * .3]], .9) });
         const tee = [[0, leg + .72], [.2, leg + .68], [.27, leg + .5], [.2, leg + .05], [.21, leg - .06], [0, leg - .1]]; p.shape(mirror(tee), "#ffcb2e"); p.inside(mirror(tee), () => { for (const y of [.2, .44]) p.box(0, leg + y, 1, .1, "#ff7a1c", { w: 0 }); p.box(0, leg - .05, 1, .16, "#2f62c9", { w: .7 }); });
         J.hands = [-1, 1].map(i => arm(p, q, i, { x: .21, y: leg + .56, A, r: [r * 1.05, r, r * 1.15, r * .9, r * .75], parts: [[clamp(.26 / A, .06, .3), "#ffcb2e"], [1, skin]], hand: skin, hr: .105 + .2 * g + A * .014, wave: A > 1.2 ? .07 : .02 }));
-        p.at(sin(q.t * 6) * .02 * q.run, leg + 1.08, (q.wob || 0) * .25, .42, () => head(p, { skin, skull: mirror([[0, 1.05], [.55, .9], [.78, .3], [.74, -.3], [.55, -.95], [0, -1.18]]), nose: { r: .2, y: -.1, out: 1.05, wide: 1.5, color: "#ff9d7d" }, brow: { color: "#8a3f12", w: 2.2 }, eye: { y: .3 }, mouth: { y: -.5, open: true, w: .6 }, over: (p, q) => { cap(p, q, line(.62, -.55), "#c9601c", { r: .86, top: 1.3 }); }, front: (p, q) => { for (const [x, a, l] of [[-.45, 2.2, .5], [-.15, 1.75, .62], [.18, 1.35, .6], [.46, .95, .48]]) p.limb([[x, .92 - abs(x) * .3], [x + cos(a) * l * .6, 1.0 + sin(a) * l * .55], [x + cos(a + .5) * l, 1.0 + sin(a) * l]], [.13, .11, .01], "#c9601c", { n: 4 }); }, hatY: .98, hatS: .85 }, q));
+        face(p, .4, sin(q.t * 6) * .02 * q.run, leg + 1.08, (q.wob || 0) * .25, .42, () => head(p, { skin, skull: mirror([[0, 1.05], [.55, .9], [.78, .3], [.74, -.3], [.55, -.95], [0, -1.18]]), nose: { r: .2, y: -.1, out: 1.05, wide: 1.5, color: "#ff9d7d" }, brow: { color: "#8a3f12", w: 2.2 }, eye: { y: .3 }, mouth: { y: -.5, open: true, w: .6 }, over: (p, q) => { cap(p, q, line(.62, -.55), "#c9601c", { r: .86, top: 1.3 }); }, front: (p, q) => { for (const [x, a, l] of [[-.45, 2.2, .5], [-.15, 1.75, .62], [.18, 1.35, .6], [.46, .95, .48]]) p.limb([[x, .92 - abs(x) * .3], [x + cos(a) * l * .6, 1.0 + sin(a) * l * .55], [x + cos(a + .5) * l, 1.0 + sin(a) * l]], [.13, .11, .01], "#c9601c", { n: 4 }); }, hatY: .98, hatS: .85 }, q));
       }); p.pop(); return done(H * 1.02, (.3 + A * .5 + r) * k, J);
     },
     /* Stronger and stronger */
@@ -553,7 +563,7 @@ GAME.HALF = 3.2;
         if (q.back) { if (m > .15) { p.line([[0, sy - H * .02], [H * .006, hy + H * .07]], 1.1); for (const s of [-1, 1]) { p.line([[s * sh * .2, sy - H * .03], [s * sh * .55, sy - H * .07], [s * sh * .5, sy - H * .13]], 1.2); p.line([[s * sh * .85, sy - H * .14], [s * wa * 1.05, hy + H * .12]], .9); } } }
         else if (m > .12) { p.line([[0, sy - H * (.15 + .03 * m)], [0, hy + H * .05]], 1); for (let i = 0; i < 3; i++) for (const s of [-1, 1]) p.line([[s * wa * .12, hy + H * (.075 + i * .042)], [s * wa * .45, hy + H * (.066 + i * .042)], [s * wa * .68, hy + H * (.08 + i * .042)]], .9); for (const s of [-1, 1]) p.line([[s * sh * .08, sy - H * .1], [s * sh * .4, sy - H * .13], [s * sh * .75, sy - H * .1]], 1); }
         const A = H * (.36 + .04 * m); J.hands = [-1, 1].map(i => arm(p, { ...q, flex: q.flex || q.cheer }, i, { x: sh * .93, y: sy - H * .03, A, r: [H * (.036 + .068 * m), H * (.034 + .078 * m), H * (.026 + .035 * m), H * (.03 + .062 * m), H * (.021 + .018 * m)], parts: skin, hand: skin, hr: H * (.042 + .026 * m), over: (p, i, x, y, e, h) => { if (m < .15) return; const r = H * (.03 + .06 * m); p.line([[x + i * r * .1, y - r * 1.1], [x + i * r * .75, y - r * .75], [x + i * r * 1.1, y + r * .1]], 1.1); p.line([[x + e[0] * .72 - i * r * .3, y + e[1] * .72 - r * .5], [x + e[0] * .72 + i * r * .2, y + e[1] * .72 - r * .1]], 1); } }));
-        p.at(0, sy + hr * 1.12, (q.wob || 0) * .1, hr, () => { const tail = x => p.limb([[x * .4, .75], [x * .85 + .1, 1.15], [x * 1.4 + (q.wob || 0) * -.8, .7 + .2 * sin(q.t * 8) * q.run], [x * 1.55 + (q.wob || 0) * -1.6, -.2 + .35 * sin(q.t * 8 - 1) * q.run]], [.17, .3, .3, .02], "#33160e"); const back = cos(q.yaw) < 0; if (!back) tail(-sin(q.yaw) || .5); head(p, { skin, nose: { r: .17, y: -.13, color: "#8d5029" }, brow: { color: "#33160e", w: 2.4 }, eye: { lash: true, y: .18 }, ear: (p, x) => { p.ell(x, -.08, .16 * max(.55, abs(x)), .24, skin); p.ell(x * 1.02, -.44, .13, .13, "#ffd23f", { w: .8 }); }, cheeks: "#e2703f88", mouth: { y: -.44, open: true }, over: (p, q) => { cap(p, q, line(.52, -.62), "#33160e", { r: 1.05 }); cap(p, q, () => .42, pink, { r: 1.08 }); cap(p, q, () => .66, "#33160e", { r: 1.05 }); }, front: (p, q) => { if (cos(q.yaw) < 0) { p.shape([[-.2, .6], [0, .75], [.2, .6], [.1, .4], [-.1, .4]], pink); tail(.15); } }, hatY: .8 }, q); });
+        face(p, .45, 0, sy + hr * 1.12, (q.wob || 0) * .1, hr, () => { const tail = x => p.limb([[x * .4, .75], [x * .85 + .1, 1.15], [x * 1.4 + (q.wob || 0) * -.8, .7 + .2 * sin(q.t * 8) * q.run], [x * 1.55 + (q.wob || 0) * -1.6, -.2 + .35 * sin(q.t * 8 - 1) * q.run]], [.17, .3, .3, .02], "#33160e"); const back = cos(q.yaw) < 0; if (!back) tail(-sin(q.yaw) || .5); head(p, { skin, nose: { r: .17, y: -.13, color: "#8d5029" }, brow: { color: "#33160e", w: 2.4 }, eye: { lash: true, y: .18 }, ear: (p, x) => { p.ell(x, -.08, .16 * max(.55, abs(x)), .24, skin); p.ell(x * 1.02, -.44, .13, .13, "#ffd23f", { w: .8 }); }, cheeks: "#e2703f88", mouth: { y: -.44, open: true }, over: (p, q) => { cap(p, q, line(.52, -.62), "#33160e", { r: 1.05 }); cap(p, q, () => .42, pink, { r: 1.08 }); cap(p, q, () => .66, "#33160e", { r: 1.05 }); }, front: (p, q) => { if (cos(q.yaw) < 0) { p.shape([[-.2, .6], [0, .75], [.2, .6], [.1, .4], [-.1, .4]], pink); tail(.15); } }, hatY: .8 }, q); });
       }); return done(H, sh + H * (.22 + .12 * m), J);
     },
     /* A little hairier, and a little hairier... */
@@ -573,7 +583,7 @@ GAME.HALF = 3.2;
           glasses: (p, q, S, K, E) => specs("#e8313f", { w: .05, ry: 1.02, ink: .55 })(p, q, S, K, { ...E, rx: E.rx - .02 }), front: (p, q) => { if (s >= 1 && (!q.hat || q.hat === "none")) p.at(0, 1.22, .1, .5, () => GAME.hatShapes.crown(p, q.t)); }, hatY: .8 + .4 * smooth((s - .6) / .3) };
         if (!q.back) { p.group(() => { p.shape([[-H * .02, sy + H * .005], [H * .02, sy + H * .005], [H * .035, sy - H * .12], [0, sy - H * .17], [-H * .035, sy - H * .12]], "#e8313f"); }); p.shape([[-H * .022, sy + H * .02], [H * .022, sy + H * .02], [H * .014, sy - H * .012], [-H * .014, sy - H * .012]], "#e8313f"); if (s > .3) p.limb([[-hr * .72, sy + H * .035], [0, sy + H * .005], [hr * .72, sy + H * .035]], H * .014, WHITE); }
         else if (s > .3) p.limb([[-hr * .72, sy + H * .035], [0, sy + H * .025], [hr * .72, sy + H * .035]], H * .016, WHITE);
-        p.at(0, sy + hr * lerp(1.0, .72, s), (q.wob || 0) * .12, hr, () => head(p, D, q));
+        face(p, .5, 0, sy + hr * lerp(1.0, .72, s), (q.wob || 0) * .12, hr, () => head(p, D, q));
       }); return done(H, sh + A * .5, J);
     },
     /* Scales, a tail, horns, WINGS */
@@ -587,7 +597,7 @@ GAME.HALF = 3.2;
         const pts = mirror([[0, sy + H * .035], [sh * .75, sy + H * .03], [sh, sy - H * .03], [lerp(sh, hip, .5) * .95, (sy + hy) / 2], [hip, hy + H * .03], [hip * .7, hy - H * .04], [0, hy - H * .045]]); p.shape(pts, red); p.inside(pts, () => { if (!q.back && m > .2) { p.ell(0, hy + H * .1, hip * .68, H * .11 * (.6 + m * .5), belly); for (const y of [.05, .09, .13]) p.line([[-hip * .5, hy + H * y], [hip * .5, hy + H * y]], .7); } p.box(0, hy - H * .03, H, H * .07, "#2357b8", { w: .9 }); });
         if (q.back) { wings(); tail(); if (m > .15) for (let i = 0; i < 4; i++) p.shape([[-H * .018, hy + H * (.08 + i * .07), 1], [0, hy + H * (.125 + i * .07), 1], [H * .018, hy + H * (.08 + i * .07), 1]], "#ff9a2e", { w: .7 }); }
         J.hands = [-1, 1].map(i => arm(p, q, i, { x: sh * .92, y: sy - H * .02, A: H * .36, r: [H * (.036 + .035 * g + .01 * m), H * (.032 + .03 * g), H * (.03 + .025 * g)], parts: [[.36, red], [1, skin]], hand: skin, hr: H * (.043 + .016 * m) }));
-        p.at(0, sy + hr * 1.0, (q.wob || 0) * .12, hr, () => { const sn = smooth((m - .15) / .5), tails = () => { for (const i of [-1, 1]) { const x = sin(q.yaw + i * 1.5); p.limb([[x * .8, .35], [x * 1.4, .35], [x * 1.65 - (q.wob || 0) * .5, -.35 + .14 * sin(q.t * 9 + i) * q.run], [x * 1.35 - (q.wob || 0) * .9, -1.0 + .2 * sin(q.t * 9 + i - 1) * q.run]], [.2, .32, .3, .03], black); if (cos(q.yaw) > 0) p.ell(x * 1.12, .36, .13, .16, "#ffd23f"); else p.line([[x * .72, .62], [x * .92, .36], [x * .8, .1]], 2.6, { color: "#ffd23f", a: .6, b: .6 }); } if (cos(q.yaw) < 0) { const m = -sin(q.yaw) * .5; p.line([[m * .4, .98], [m, .4], [m * .95, -.45]], 1.1, { color: "#6a4a8a" }); } }; const back = cos(q.yaw) < 0; if (!back) tails();
+        face(p, .5, 0, sy + hr * 1.0, (q.wob || 0) * .12, hr, () => { const sn = smooth((m - .15) / .5), tails = () => { for (const i of [-1, 1]) { const x = sin(q.yaw + i * 1.5); p.limb([[x * .8, .35], [x * 1.4, .35], [x * 1.65 - (q.wob || 0) * .5, -.35 + .14 * sin(q.t * 9 + i) * q.run], [x * 1.35 - (q.wob || 0) * .9, -1.0 + .2 * sin(q.t * 9 + i - 1) * q.run]], [.2, .32, .3, .03], black); if (cos(q.yaw) > 0) p.ell(x * 1.12, .36, .13, .16, "#ffd23f"); else p.line([[x * .72, .62], [x * .92, .36], [x * .8, .1]], 2.6, { color: "#ffd23f", a: .6, b: .6 }); } if (cos(q.yaw) < 0) { const m = -sin(q.yaw) * .5; p.line([[m * .4, .98], [m, .4], [m * .95, -.45]], 1.1, { color: "#6a4a8a" }); } }; const back = cos(q.yaw) < 0; if (!back) tails();
           head(p, { skin, eye: { lash: true, y: .22 }, brow: { color: black, w: 2.3 }, cheeks: sn > .4 ? null : "#ff8f7a99", mouth: { y: lerp(-.44, -.6, sn), open: true }, nose: sn > .35 ? { r: .1, y: -.2, out: .9, draw: (p, x, y, side, f) => { for (const k of [-1, 1]) if (cos(q.yaw + k * .2) > .1) p.dot(x + k * .15 * f, y, .06, null, .08); } } : { r: .15, y: -.12, color: mix("#ff9d7d", skin, m * 3) }, ear: (p, x, d, k) => { const e = sn; p.shape([[x * .9, .12, 1], [x * (1.1 + .35 * e), .15 + .35 * e, 1], [x * .92, -.22, 1]], skin); },
             muzzle: (p, q, S, K) => { if (sn > .1) p.ell(S(0) * .62, lerp(-.35, -.42, sn), lerp(.3, .66, sn) * (.65 + .35 * K(0)), lerp(.2, .42, sn), mix(skin, "#ffffff", .1)); },
             behind: (p, q) => { if (sn > .1 && !back) horns(); }, over: (p, q) => cap(p, q, line(.55, -.6), black, { r: 1.05 }), front: (p, q) => { if (back) { if (sn > .1) horns(); tails(); } else if (sn > .5) for (const k of [-1, 1]) if (cos(q.yaw + k * .3) > .3) { const x = sin(q.yaw + k * .42) * .85; p.shape([[x - .06, -.56, 1], [x + .06, -.56, 1], [x, -.74, 1]], WHITE, { w: .7 }); } } }, q);
@@ -601,7 +611,7 @@ GAME.HALF = 3.2;
         legs(p, q, { x: .1, y: .34, r: [.075, .06, .05], parts: [[.5, "#e2b25a"], [.8, skin], [1, WHITE]], sr: .13, shoe: "#2f7be0", stance: .13, bend: .2, up: .55 });
         const tee = mirror([[0, b], [.17, b - .02], [.21, b - .14], [.17, .36], [.17, .28], [0, .26]]); p.shape(tee, "#19a862"); p.inside(tee, () => p.box(0, .29, 1, .12, "#e2b25a", { w: .8 })); if (!q.back) { p.box(.1, .62, .08, .1, WHITE, { w: .6 }); p.line([[.08, .74], [.08, .64]], 1, { color: "#e8313f" }); }
         J.hands = [-1, 1].map(i => arm(p, q, i, { x: .18, y: b - .12, A: .5, r: [.055, .05, .045], parts: [[.4, "#19a862"], [1, skin]], hand: skin, hr: .075 }));
-        p.at((q.wob || 0) * -.12, b - .08 + ry * .97, (q.wob || 0) * .13 + sin(q.phase) * .025 * q.run, [rx, ry], () => head(p, { skin, skull: mirror([[0, 1], [.66, .86], [1.0, .3], [.92, -.25], [.56, -.78], [0, -.97]]), nose: { r: .12, wide: 1.35, y: -.14, color: "#6f4127" }, eye: { rx: .27, ry: .31, y: .1, a: .4 }, brow: { color: hair, w: 2.8 }, mouth: { y: -.42, w: .5, open: true }, cheeks: "#c4603a77",
+        face(p, .86, (q.wob || 0) * -.12, b - .08 + ry * .97, (q.wob || 0) * .13 + sin(q.phase) * .025 * q.run, [rx, ry], () => head(p, { skin, skull: mirror([[0, 1], [.66, .86], [1.0, .3], [.92, -.25], [.56, -.78], [0, -.97]]), nose: { r: .12, wide: 1.35, y: -.14, color: "#6f4127" }, eye: { rx: .27, ry: .31, y: .1, a: .4 }, brow: { color: hair, w: 2.8 }, mouth: { y: -.42, w: .5, open: true }, cheeks: "#c4603a77",
           over: (p, q) => { cap(p, q, line(.9, -.6, 1.2, 1.8), hair, { r: 1.02 }); if (ry > 1.1 && cos(q.yaw) > -.2) for (const s of [-1, 1]) { const a = s * .75, x = sin(q.yaw + a); if (cos(q.yaw + a) > .2) p.line([[x * .74, .78], [x * .86, .68], [x * .74, .6], [x * .86, .5]], .9); } },
           front: (p, q) => { const n = 7, pts = []; for (let i = 0; i <= n; i++) { const a = PI * (.86 - .72 * i / n); pts.push([cos(a) * 1.0, sin(a) * 1.0 + .1 + (i % 2 ? .07 : 0)]); } p.shape([[-.74, .66], ...pts, [.74, .66], [.4, .84], [0, .88], [-.4, .84]], hair); if (cos(q.yaw) < 0) { const m = -sin(q.yaw) * .62, z = .42; p.shape([[m + .1 * z, .5, 1], [m - .5 * z, -.06, 1], [m - .02 * z, -.0, 1], [m - .3 * z, -.46, 1], [m + .55 * z, .16, 1], [m + .08 * z, .12, 1], [m + .5 * z, .5, 1]], skin, { w: .6 }); for (const u of [-.12, -.22]) p.line([[m - .5, u - .24], [m, u - .3], [m + .4, u - .24]], .8, { color: "#4a3024" }); } }, glasses: specs("#ffd23f", { w: .045, ry: 1.22 }), hatY: .92, hatS: .95 }, q));
       }); p.pop(); return done(H * 1.03, (rx + .05) * k, J);
@@ -616,12 +626,12 @@ GAME.HALF = 3.2;
         const sway = u => (-(q.wob || 0) * .32 * u * u + sin(q.t * 2.4 - u * 2.2) * .03 * u) * Lt, base = cy + .27, C = u => [sway(u), base + u * Lt], back = cos(q.yaw) < 0;
         const n = max(2, Math.round(1 + Lt / .5)), rad = u => w0 * (1 - .42 * u) * (1 - .15 * Math.pow(u, 4)), tower = () => { for (let i = 0; i < n; i++) { const u0 = i / n, u1 = (i + 1) / n, a = C(u0), b = C(u1), r = rad((u0 + u1) / 2), hh = (b[1] - a[1]) / 2 + .07, x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2, an = atan2(a[0] - b[0], b[1] - a[1]); p.at(x, y, an, 1, () => { p.ell(0, 0, r, hh, i % 2 ? mix(hair, dk, .28) : hair); p.line([[-r * .75, hh * .1], [-r * .2, -hh * .32], [r * .5, -hh * .2]], .9, { color: dk }); p.line([[-r * .3, hh * .5], [r * .2, hh * .3], [r * .7, hh * .4]], .7, { color: dk }); }); }
           const e = C(1); p.at(e[0], e[1] + .04, 0, 1, () => { p.shape([[-rad(1) * .75, 0], [0, .24], [rad(1) * .75, 0], [0, -.08]], hair); p.line([[-.08, .02], [.02, .1], [.1, .04]], .9, { color: dk }); }); };
-        p.at(0, cy, (q.wob || 0) * .1, hr, () => head(p, { skin, eye: { lash: true, y: -.02, rx: .28, ry: .36 }, brow: null, nose: { r: .13, y: -.32, color: "#ff9d7d" }, cheeks: "#ff7f7f99", mouth: { y: -.56, w: .5, open: true }, behind: (p, q) => { if (!back) p.ell(0, .05, 1.12, 1.0, hair); }, over: (p, q) => cap(p, q, line(.5, -.72, 1.2, 1.7), hair, { r: 1.1 }), glasses: (p, q, S, K, E) => { specs("#7a3ff0", { w: .06, ry: 1.0 })(p, q, S, K, E); for (const s of [-1, 1]) if (K(s * E.a) > .3) { const x = S(s * E.a) * .97 + s * (E.rx + .08); p.shape([[x - s * .12, E.y + .28, 1], [x + s * .2, E.y + .5, 1], [x + s * .02, E.y + .12, 1]], "#7a3ff0", { w: .7 }); } }, ear: (p, x) => { p.ell(x, -.36, .11, .11, "#ffd23f"); } }, q));
+        face(p, .3, 0, cy, (q.wob || 0) * .1, hr, () => head(p, { skin, eye: { lash: true, y: -.02, rx: .28, ry: .36 }, brow: null, nose: { r: .13, y: -.32, color: "#ff9d7d" }, cheeks: "#ff7f7f99", mouth: { y: -.56, w: .5, open: true }, behind: (p, q) => { if (!back) p.ell(0, .05, 1.12, 1.0, hair); }, over: (p, q) => cap(p, q, line(.5, -.72, 1.2, 1.7), hair, { r: 1.1 }), glasses: (p, q, S, K, E) => { specs("#7a3ff0", { w: .06, ry: 1.0 })(p, q, S, K, E); for (const s of [-1, 1]) if (K(s * E.a) > .3) { const x = S(s * E.a) * .97 + s * (E.rx + .08); p.shape([[x - s * .12, E.y + .28, 1], [x + s * .2, E.y + .5, 1], [x + s * .02, E.y + .12, 1]], "#7a3ff0", { w: .7 }); } }, ear: (p, x) => { p.ell(x, -.36, .11, .11, "#ffd23f"); } }, { ...q, hat: "none" }));
         tower(); const bow = (u, s, x0) => { const c = C(u); p.at(c[0] + x0, c[1], 0, s, () => { for (const i of [-1, 1]) p.shape([[0, 0, 1], [i * .22, .15], [i * .3, 0], [i * .22, -.13]], "#ffd23f"); p.ell(0, 0, .07, .08, "#ffb02e"); }); }; bow(.1, .9 + g * .5, 0); const at = (u, i, fn) => { if (Lt * u > 0 && u < 1) { const c = C(u); p.at(c[0] + i * rad(u) * .96, c[1], 0, 1, fn); } };
         if (Lt > .9) at(.45, 1, () => { p.shape([[-.2, .02], [.2, .02], [.15, -.12], [-.15, -.12]], "#8a5a2e"); p.ell(0, .1, .13, .11, "#2fa3e8"); p.ell(.12, .2, .085, .08, "#2fa3e8"); p.shape([[.2, .22, 1], [.31, .18, 1], [.2, .15, 1]], "#ffb02e", { w: .6 }); p.dot(.15, .22, .018); });
         if (Lt > 1.7) at(.68, -1, () => { for (const a of [.4, -.2]) p.limb([[.18, -.05], [-.28, .1 + a * .3]], .025, "#ffd23f", { w: .8 }); }); if (Lt > 2.4) at(.3, -.72, () => { for (let i = 0; i < 5; i++) p.ell(cos(i * 1.257) * .1, sin(i * 1.257) * .1, .075, .075, WHITE, { w: .7 }); p.dot(0, 0, .05, "#ffd23f"); });
         if (Lt > 3.2) for (const [u, x] of [[.55, -.35], [.55, .2], [.78, -.1], [.38, .3]]) at(u, x, () => { p.shape([[-.08, -.1, 1], [.08, -.1, 1], [.08, .06], [0, .13], [-.08, .06]], "#ffe98a", { w: .8 }); p.line([[0, -.1], [0, .12]], .6); }); if (Lt > 4.4) { const e = C(1); p.limb([[e[0], e[1] + .2], [e[0], e[1] + .75]], .02, "#8d969c", { w: .8 }); p.shape([[e[0], e[1] + .75, 1], [e[0] + .4, e[1] + .64 + .04 * sin(q.t * 9)], [e[0], e[1] + .5, 1]], "#e8313f"); }
-        if (q.hat && q.hat !== "none") { const e = C(1); p.at(e[0], e[1] + .12, 0, rad(1) * 1.25, () => GAME.hatShapes[q.hat](p, q.t)); } q = { ...q };
+        if (q.hat && q.hat !== "none") { const e = C(1); face(p, .4, e[0], e[1] + .12 + rad(1) * 1.25, 0, rad(1) * 1.25, () => p.at(0, -1, 0, 1, () => GAME.hatShapes[q.hat](p, q.t))); }
       }); p.pop(); return done(H * 1.02, max(.45, w0 + .15) * k, J);
     },
     /* The mustache does the walking */
@@ -636,9 +646,9 @@ GAME.HALF = 3.2;
           const dq = walk > .5 ? { ...q, run: q.run * .55, phase: q.t * 9, air: false } : q; legs(p, dq, { x: .13, y: hy, r: [.1, .08, .07], parts: [[.9, "#2c4a9e"], [1, WHITE]], sr: .15, shoe: "#2b1c18", stance: .16, bend: .1 });
           const tor = mirror([[0, sy + .04], [.2, sy + .02], [.27, sy - .12], [.26, hy + .08], [.23, hy - .04], [0, hy - .07]]); p.shape(tor, "#e33343"); p.inside(tor, () => { p.box(0, hy - .02, 1, .14, "#2c4a9e", { w: .8 }); if (!q.back) { p.shape([[-.09, sy + .1, 1], [.09, sy + .1, 1], [0, sy - .22, 1]], WHITE, { w: .8 }); for (const y of [.72, .84]) p.dot(0, y, .022, "#ffd23f"); } });
           J.hands = [-1, 1].map(i => arm(p, dq, i, { x: .24, y: sy - .06, A: .56, r: [.075, .065, .06], parts: WHITE, hand: skin, hr: .085 })); if (!q.back) p.at(0, sy + .02, 0, 1, () => { for (const i of [-1, 1]) p.shape([[0, 0, 1], [i * .13, .07], [i * .15, -.07]], "#ffb02e"); p.ell(0, 0, .035, .04, "#ffb02e"); });
-          p.at(0, cy, (q.wob || 0) * .1, .36, () => head(p, { skin, skull: mirror([[0, 1.02], [.68, .82], [.97, .25], [.98, -.3], [.66, -.85], [0, -1]]), eye: { y: .3, rx: .27, ry: .36 }, brow: { color: hair, w: 3.4 }, nose: back ? { r: .24, y: -.05, out: 1.1, color: "#ff8f6f" } : null, mouth: false, cheeks: "#ff8f7a88", over: (p, q) => { cap(p, q, a => a > 1.2 ? -.62 : .02, hair, { r: 1.03 }); cap(p, q, a => a > 1.2 ? .18 : .0, skin, { r: 1.03, w: .8 }); }, front: (p, q) => { p.limb([[-.06, .98], [.02, 1.2], [.2, 1.3]], [.07, .06, .01], hair); } }, q));
+          face(p, .3, 0, cy, (q.wob || 0) * .1, .36, () => head(p, { skin, skull: mirror([[0, 1.02], [.68, .82], [.97, .25], [.98, -.3], [.66, -.85], [0, -1]]), eye: { y: .3, rx: .27, ry: .36 }, brow: { color: hair, w: 3.4 }, nose: back ? { r: .24, y: -.05, out: 1.1, color: "#ff8f6f" } : null, mouth: false, cheeks: "#ff8f7a88", over: (p, q) => { cap(p, q, a => a > 1.2 ? -.62 : .02, hair, { r: 1.03 }); cap(p, q, a => a > 1.2 ? .18 : .0, skin, { r: 1.03, w: .8 }); }, front: (p, q) => { p.limb([[-.06, .98], [.02, 1.2], [.2, 1.3]], [.07, .06, .01], hair); } }, q));
         });
-        if (!back) { stache(); p.at(0, b + cy, 0, .36, () => { const x = sin(q.yaw) * .95; p.ell(x, -.06, .27, .23, "#ff8f6f"); p.dot(x - .08, .03, .05, "#ffffffaa"); if (q.happy || q.wow) p.shape([[x - .24, -.68], [x, -.62], [x + .24, -.68], [x + .12, -.92], [x - .12, -.92]], MOUTH); }); }
+        if (!back) { stache(); face(p, .3, 0, b + cy, 0, .36, () => { const x = sin(q.yaw) * .95; p.ell(x, -.06, .27, .23, "#ff8f6f"); p.dot(x - .08, .03, .05, "#ffffffaa"); if (q.happy || q.wow) p.shape([[x - .24, -.68], [x, -.62], [x + .24, -.68], [x + .12, -.92], [x - .12, -.92]], MOUTH); }); }
       }); p.pop(); return done(H * 1.02, (reachX + .35 + r * 1.6) * k, J);
     },
     /* How's the weather up there? */
@@ -652,12 +662,20 @@ GAME.HALF = 3.2;
         const sway = u => (-(q.wob || 0) * .3 * u * u + sin(q.t * 2.6 - u * 3) * .045 * u + sin(q.phase * 2 - u * 3) * .02 * q.run * u) * nl * 1.1, C = u => [sway(u), sy - .02 + u * (nl + hr * .5)], pts = [0, .25, .5, .75, 1].map(C); p.limb(pts, [nr * 1.5, nr * 1.1, nr, nr * .95, nr * .95], coat, { n: 6 });
         if (m > .12) { const n = Math.floor(nl / .3); for (let i = 1; i < n * 2; i++) { const u = i / (n * 2), c = C(u), x = (i % 3 - 1) * nr * .55; p.shape([[c[0] + x - nr * .3, c[1]], [c[0] + x, c[1] + .085], [c[0] + x + nr * .32, c[1] + .02], [c[0] + x + nr * .1, c[1] - .075]], spot, { w: 0 }); } }
         for (let i = 0; i < min(7, 1 + Math.floor(nl / .75)); i++) { const c = C(.05 + i * .75 / (nl + .2)); if (.05 + i * .75 / (nl + .2) < .9) p.limb([[c[0] - nr * 1.12, c[1] + .03], [c[0], c[1] - .03], [c[0] + nr * 1.12, c[1] + .03]], .035, ["#12c2ae", "#7a3ff0", "#ff5a3c", "#2f9be8", "#ffffff"][i % 5], { n: 4 }); }
-        const e = C(1); p.at(e[0], e[1] + hr * .72, (q.wob || 0) * .2, hr, () => { const s = smooth((m - .15) / .5), back = cos(q.yaw) < 0, buns = () => { for (const i of [-1, 1]) p.ell(i * .72, .78, .42 - .1 * s, .4 - .1 * s, "#2a1512"); }, horn = () => { if (s > .1) for (const i of [-1, 1]) { p.limb([[i * .3, .8], [i * .36, 1.1 + .4 * s]], .085, coat); p.ell(i * .37, 1.18 + .42 * s, .13, .13, "#5b2b10"); } }; if (!back) { buns(); horn(); }
+        const e = C(1); face(p, .45, e[0], e[1] + hr * .72, (q.wob || 0) * .2, hr, () => { const s = smooth((m - .15) / .5), back = cos(q.yaw) < 0, buns = () => { for (const i of [-1, 1]) p.ell(i * .72, .78, .42 - .1 * s, .4 - .1 * s, "#2a1512"); }, horn = () => { if (s > .1) for (const i of [-1, 1]) { p.limb([[i * .3, .8], [i * .36, 1.1 + .4 * s]], .085, coat); p.ell(i * .37, 1.18 + .42 * s, .13, .13, "#5b2b10"); } }; if (!back) { buns(); horn(); }
           head(p, { skin: coat, skull: mirror([[0, 1.0], [.64, .82], [.92, .3], [.86, -.25], [lerp(.6, .5, s), -.8], [0, -1]]), eye: { lash: true, y: .24 }, brow: s > .6 ? null : { color: "#2a1512", w: 1.9 }, cheeks: "#ff7f5f77", mouth: { y: lerp(-.44, -.62, s), w: .5, open: true }, nose: s > .3 ? { r: .1, draw: (p, x, y, side, f) => { for (const k of [-1, 1]) if (cos(q.yaw + k * .25) > .1) p.dot(x * .95 + k * .17 * f, -.3, .06, "#5b2b10", .08); } } : { r: .15, y: -.13, color: "#5e3320" }, ear: (p, x, d, k) => { p.shape([[x * .85, .18], [x * (1.1 + .5 * s), .32 + .1 * s], [x * (1.15 + .45 * s), .08], [x * .88, -.12]], coat); if (s > .2) p.shape([[x * 1.0, .14], [x * (1.1 + .3 * s), .24], [x * 1.05, .04]], "#ffb3c4", { w: 0 }); },
             muzzle: (p, q, S, K) => { if (s > .08) p.ell(S(0) * .6, -.46, lerp(.3, .6, s) * (.65 + .35 * K(0)), lerp(.2, .42, s), mix(coat, "#ffffff", .45)); }, over: (p, q) => cap(p, q, line(.62, lerp(-.6, .1, s)), "#2a1512", { r: 1.04 }), front: () => { if (back) { buns(); horn(); } }, hatY: .85 }, q); });
       }); p.pop(); return done(H * 1.04, (w + .5) * k, J);
     }
   };
+
+  /* THE TAFFY. Tall only pulls a runner up, wide only pulls a runner apart. stretch (in data/characters.js) = the thinnest and the fattest they get. */
+  for (const who in GAME.runners) {
+    const drawing = GAME.runners[who]; GAME.runners[who] = (p, T, W, q) => {
+      const [thin, fat] = GAME.characters[who].stretch || [.25, 2], tall = T + W * GAME.balance.body.wideLift, a = clamp(height(tall) ? height(W) / height(tall) : 1, thin, fat);
+      if (q.reach) q = Object.assign(Object.create(null), q, { reach: q.reach / a, link: q }); p.push(0, 0, 0, a, 1); const look = drawing(p, tall, W, q); p.pop(); if (q.link) q.link.fist = q.fist; return { ...look, half: look.half * a };
+    };
+  }
 }
 </script>
 <script>
@@ -792,11 +810,15 @@ GAME.HALF = 3.2;
   GAME.ui = { font, words, arrows, bang };
 
   /* ---------- gates, walls and signs, each drawn once ---------- */
-  const amount = d => d.op === "x" ? "x" + d.n : d.op + d.n, gateLook = (d, sees) => { const q = d.kind === "mystery" && sees ? d.inside : d; return { color: q.op === "-" ? C.bad : C[q.kind] || C.swap, key: [d.kind, q.kind, q.op, q.n, sees].join(), q }; };
+  const amount = d => d.op === "x" ? "x" + d.n : d.op + d.n, gateLook = (d, sees) => { const q = d.kind === "mystery" && sees ? d.inside : d; return { color: q.op === "-" ? C.bad : C[q.kind], key: [d.kind, q.kind, q.op, q.n, sees].join(), q }; };
   const gateSprite = (d, sees) => { const { color, key, q } = gateLook(d, sees), H = 3.5, w = d.w - .2; return GAME.sprite(`gate ${key} ${d.w.toFixed(2)}`, d.w + .3, H + .7, (p, x) => {
     const pane = [[-w / 2, .05, 1], [w / 2, .05, 1], [w / 2, H, 1], [0, H + .2], [-w / 2, H, 1]]; x.globalAlpha = .84; p.shape(pane, mix(color, "#ffffff", .22), { w: 0 }); x.globalAlpha = 1; p.inside(pane, () => { for (let i = 0; i < 5; i++) p.limb([[-w / 2 + i * w * .3 - .5, -.1], [-w / 2 + i * w * .3 + 1.0, H + .3]], .09 + hash(i) * .12, "#ffffff2e", { w: 0 }); p.limb([[-w / 2, .1], [w / 2, .1]], .22, mix(color, INK, .25), { w: 0 }); });
     p.limb([[-w / 2, 0], [-w / 2 - .02, H * .5], [-w / 2, H], [0, H + .22], [w / 2, H], [w / 2 + .02, H * .5], [w / 2, 0]], .11, color, { flat: true }); for (const s of [-1, 1]) { p.ell(s * w / 2, H + .05, .2, .2, WHITE); p.shape([[s * w / 2 - .24, 0, 1], [s * w / 2 + .24, 0, 1], [s * w / 2 + .16, .22], [s * w / 2 - .16, .22]], WHITE); }
     const k = p.k, at = y => p.X(0, y), [cx, cy] = at(H * .5), big = min(1, w / 2.3); if (q.kind === "mystery") { words(x, "?", cx, cy, 2.5 * k, SUN); return; }
+    if (q.kind === "switch") {   /* tall and wide, trading places */
+      arrows(x, cx - .62 * k * big, cy - .62 * k, .46 * k * big, true, "#7fd4ff"); arrows(x, cx + .62 * k * big, cy - .62 * k, .46 * k * big, false, "#ffa552"); x.lineCap = x.lineJoin = "round";
+      for (const s of [-1, 1]) { const r = .5 * k * big, ay = cy - .62 * k - s * .48 * k, path = () => { x.beginPath(); x.moveTo(cx - s * r, ay); x.quadraticCurveTo(cx, ay - s * .52 * k * big, cx + s * r, ay); x.moveTo(cx + s * (r - .27 * k * big), ay - s * .04 * k); x.lineTo(cx + s * r, ay); x.lineTo(cx + s * (r + .02 * k), ay - s * .3 * k * big); }; for (const [c, z] of [[INK, .24], [WHITE, .1]]) { path(); x.strokeStyle = c; x.lineWidth = z * k * big; x.stroke(); } }
+      words(x, "SWITCH", cx, cy + .85 * k, .72 * k, WHITE, { wide: w * .86 * k }); return; }
     if (q.kind === "squish" || q.kind === "stretch") { const up = q.kind === "stretch"; arrows(x, cx - .62 * k * big, cy - .55 * k, .46 * k * big, !up); arrows(x, cx + .62 * k * big, cy - .55 * k, .52 * k * big, up, SUN); words(x, up ? "STRETCH" : "SQUISH", cx, cy + .62 * k, .72 * k, WHITE, { wide: w * .86 * k }); return; }
     arrows(x, cx, cy - .8 * k, .6 * k, q.kind === "tall"); words(x, amount(q), cx, cy + .62 * k, 1.42 * k, WHITE, { wide: w * .84 * k }); if (sees && d.kind === "mystery") words(x, "?", cx + w * .36 * k, cy - 1.3 * k, .6 * k, "#d9c2ff"); }, { size: 130 }); };
   const signSprite = (q, ok) => GAME.sprite(`need ${q.type} ${q.need} ${ok}`, 2.9, 1.7, (p, x) => { p.shape([[-1.3, .1, 1], [0, .04], [1.3, .1, 1], [1.36, .8], [1.3, 1.5, 1], [0, 1.58], [-1.3, 1.5, 1], [-1.36, .8]], ok ? "#19b877" : C.bad); const [cx, cy] = p.X(0, .82), k = p.k; arrows(x, cx - .72 * k, cy, .44 * k, q.type === "pool"); words(x, String(q.need), cx + .38 * k, cy + .03 * k, 1.02 * k, WHITE, { wide: 1.4 * k }); }, { size: 130 });
@@ -920,8 +942,8 @@ GAME.HALF = 3.2;
       react(e) {
         const top = look.top + r.y; S.face = max(S.face, { stage: 1.3, bump: .7, smash: .8, crash: .9, wade: .8, glub: 1.2, jump: 1.2, saved: .7 }[e.type] || 0);
         switch (e.type) {
-          case "size": { const kind = abs(e.tall) >= abs(e.wide) ? "tall" : "wide", n = e[kind]; if (!n) break; if (n > 0) S.grow = min(1, S.grow + n * .04); if (e.why === "food" && random() < .5) break; if (e.tall && e.wide && e.tall * e.wide < 0) { say(e.wide > 0 ? "SQUISH!" : "STRETCH!", "#8dffcd", { big: 1.25 }); S.face = 1; S.wow = .5; S.vsq += e.wide > 0 ? -4 : 4; break; } say((n > 0 ? "+" : "") + n, n > 0 ? kind === "tall" ? "#7fd4ff" : "#ffc078" : "#ff8093", { kind, big: e.why === "food" ? .85 : 1.15, dx: e.why === "food" ? r.x > 0 ? -1 : 1 : 0 }); if (n > 0) { S.vsq += min(4, .8 + n * .12) * (kind === "tall" ? 1 : -.8); if (e.why === "gate") { S.happy = .9; S.face = .85; } } else { S.vsq -= 3; S.sad = .9; S.face = .9; burst(12, r.x, top * .6, r.s, [WHITE], { v: 3, kind: "puff", size: .2, g: 1, h: top, life: .7 }); } break; }
-          case "gate": burst(e.good ? 14 : 5, r.x, 1.6, r.s, e.good ? [WHITE, C[e.d.kind] || C.swap, SUN] : [C.bad, WHITE], { v: 5, w: 2, h: 2, kind: "star" }); break;
+          case "size": { if (e.kind === "switch") break; const kind = abs(e.tall) >= abs(e.wide) ? "tall" : "wide", n = e[kind]; if (!n) break; if (n > 0) S.grow = min(1, S.grow + n * .04); if (e.why === "food" && random() < .5) break; if (e.tall && e.wide && e.tall * e.wide < 0) { say(e.wide > 0 ? "SQUISH!" : "STRETCH!", e.wide > 0 ? "#ff8093" : "#8dffcd", { big: 1.25 }); S.face = 1; S.wow = .5; S.vsq += e.wide > 0 ? -4 : 4; break; } say((n > 0 ? "+" : "") + n, n > 0 ? kind === "tall" ? "#7fd4ff" : "#ffc078" : "#ff8093", { kind, big: e.why === "food" ? .85 : 1.15, dx: e.why === "food" ? r.x > 0 ? -1 : 1 : 0 }); if (n > 0) { S.vsq += min(4, .8 + n * .12) * (kind === "tall" ? 1 : -.8); if (e.why === "gate") { S.happy = .9; S.face = .85; } } else { S.vsq -= 3; S.sad = .9; S.face = .9; burst(12, r.x, top * .6, r.s, [WHITE], { v: 3, kind: "puff", size: .2, g: 1, h: top, life: .7 }); } break; }
+          case "gate": if (e.d.kind === "switch") { say("SWITCH!", SUN, { big: 1.35 }); S.wow = .7; S.face = 1.1; S.vsq += r.wide > r.tall ? 5 : -5; } burst(e.good && e.d.kind !== "squish" ? 14 : 5, r.x, 1.6, r.s, e.good ? [WHITE, C[e.d.kind], SUN] : [C.bad, WHITE], { v: 5, w: 2, h: 2, kind: "star" }); break;
           case "stage": if (e.up) { say(e.name, SUN, { big: duo ? 1 : 1.3, life: 1.7, star: "#ff4fa0", spot: [.5, h > w ? .3 : .34] }); burst(22, r.x, top * .6, r.s, [SUN, "#ff4fa0", "#39c6ff", "#19c37d"], { v: 6, kind: "star" }); S.vsq += 3; S.happy = 1.3; } break;
           case "gem": burst(3, e.q.x, e.q.y + .5, e.q.s, ["#ff86c2", WHITE], { v: 2.6, size: .13, life: .45, kind: "star" }); if (hero.perk.reach && abs(e.q.x - r.x) > .7) S.grab[e.q.x > r.x ? 1 : 0] = 1; break;
           case "food": burst(5, e.at, 1, r.s, e.kind === "tall" ? ["#ff8a1f", "#3fae4e"] : ["#ff9ec7", "#39c6ff"], { v: 3, size: .13, life: .6 }); break;
@@ -962,10 +984,10 @@ GAME.HALF = 3.2;
         for (let i = pops.length - 1; i >= 0; i--) if ((pops[i].t += dt) >= pops[i].life) pops.splice(i, 1);
 
         /* ----- the camera ----- */
-        const tallBox = h > w * 1.05; cam.hy = h * (tallBox ? .235 : .24); cam.fy = h * (tallBox ? .835 : .85); const base = max(4.4, (cam.fy - cam.hy) / (w / 6.3)), top = max(look.top || H, H); let hc = max(base, top * (hero.up || 1.34));
+        const tallBox = h > w * 1.05; cam.hy = h * (tallBox ? .235 : .24); cam.fy = h * (tallBox ? .835 : .85); const base = max(4.4, (cam.fy - cam.hy) / (w / 6.3)), top = max(look.top || H, H); let hc = max(base, top * (hero.up || 1.34), (cam.fy - cam.hy) * min(look.half, 3.5) * 2 / (w * .96));
         if (view === "flight") { hc = max(6.6, base * .9, B.size * 6, (cam.fy - cam.hy) * B.size * 5 / (w * .6)); cam.hc += (hc - cam.hc) * (cam.view === "flight" ? ease(4) : 1); cam.s = B.s - (cam.view === "flight" ? 0 : 0); cam.x = 0; } else { cam.hc += (hc - cam.hc) * (cam.set ? ease(1.7) : 1); cam.x += (r.x * .56 - cam.x) * (cam.set ? ease(9) : 1); cam.s = r.s; } cam.view = view; cam.set = true; cam.S = (cam.fy - cam.hy) / cam.hc; cam.z = cam.hc * 1.32;
         shake = max(0, shake - dt * 1.6); const j = calm ? 0 : shake * min(w, h) * .03; cam.jx = (random() - .5) * j; cam.jy = (random() - .5) * j;
-        if (view === "duel") { const mine = min(look.half, H * .62) + .15, big = B.size * 2.1, k = min(h * .5 / max(look.top * 1.05, B.size * 4.3), w * .95 / (mine * 2 + big * 2 + .5)), y = h * .71; if (!D.set) { D.k = k; D.set = true; } D.k += (k - D.k) * ease(4); D.y = y; const span = (mine * 2 + big * 2 + .5) * D.k, x0 = (w - min(span, w * .95)) / 2, lunge = p === "punch" ? smooth((r.clock / .42 - .4) * 2) * .5 : p === "fly" ? .5 : 0; D.me = x0 + mine * D.k + lunge * D.k; D.it = w - x0 - big * D.k; const u = min(1, r.clock * 3); if (p === "boss") D.it += (1 - smooth(u)) * w * .25; pose.reach = max(1, (D.it - D.me) / D.k - B.size * .7); }
+        if (view === "duel") { const mine = max(.75, min(look.half, max(H, GAME.height(S.wide)) * .55) + .15), big = B.size * 2.1, k = min(h * .5 / max(look.top * 1.05, B.size * 4.3), w * .95 / (mine * 2 + big * 2 + .5)), y = h * .71; if (!D.set) { D.k = k; D.set = true; } D.k += (k - D.k) * ease(4); D.y = y; const span = (mine * 2 + big * 2 + .5) * D.k, x0 = (w - min(span, w * .95)) / 2, lunge = p === "punch" ? smooth((r.clock / .42 - .4) * 2) * .5 : p === "fly" ? .5 : 0; D.me = x0 + mine * D.k + lunge * D.k; D.it = w - x0 - big * D.k; const u = min(1, r.clock * 3); if (p === "boss") D.it += (1 - smooth(u)) * w * .25; pose.reach = max(1, (D.it - D.me) / D.k - B.size * .7); }
         if (view === "party") { const [fx, fy, fw, fh] = free || [0, h * .12, w, h * .6], k = min(fh * .86 / (look.top * 1.12 + (hat === "none" ? .3 : .7)), fw * .94 / (look.half * 2 + .4)), y = fy + fh * .95, x = fx + fw / 2; if (!F.set) { Object.assign(F, { x, y, k: max(3, k), set: true }); } const e = ease(7); F.x += (x - F.x) * e; F.y += (y - F.y) * e; F.k = max(3, F.k + (k - F.k) * e); if (!calm && random() < dt * 26) burst(1, random() * w, -10, 0, RAINBOW, { px: 34, v: .8, kind: "flat", size: .2, g: 5, life: 2.4 }); }
       },
       draw(x) {
@@ -1155,7 +1177,7 @@ GAME.HALF = 3.2;
   function heard(p, e) {
     p.view.react(e); const r = p.r;
     switch (e.type) {
-      case "size": if (e.why === "food") break; if (e.tall * e.wide < 0) A.play("swap"); else if (e.tall + e.wide > 0) A.play("grow"); else if (e.tall + e.wide < 0) A.play("shrink"); break;
+      case "size": if (e.why === "food") break; if (e.kind === "squish") A.play("shrink"); else if (e.tall * e.wide < 0) A.play("swap"); else if (e.tall + e.wide > 0) A.play("grow"); else if (e.tall + e.wide < 0) A.play("shrink"); break;
       case "food": A.play("munch"); break; case "gem": A.play("gem"); break; case "stage": if (e.up) A.play("stage"); break; case "bump": A.play("bonk"); break; case "saved": A.play("boing"); break; case "smash": A.play("smash"); break; case "crash": A.play("crash"); break;
       case "wade": A.play(e.fly ? "whee" : "splash"); break; case "glub": A.play("splash"); break; case "glubs": A.play("glub"); break; case "jump": A.play("boing"); A.play("whee"); break; case "land": A.play("land"); break; case "boss": A.play("boss"); break; case "tap": A.play("tap", r.charge); break; case "punch": A.play("wind"); break; case "pow": A.play("pow"); break; case "won": A.play("won"); break; case "popped": A.play("lose"); break;
     }

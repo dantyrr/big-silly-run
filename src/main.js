@@ -65,7 +65,7 @@
   function heard(p, e) {
     p.view.react(e); const r = p.r;
     switch (e.type) {
-      case "size": if (e.why === "food") break; if (e.tall * e.wide < 0) A.play("swap"); else if (e.tall + e.wide > 0) A.play("grow"); else if (e.tall + e.wide < 0) A.play("shrink"); break;
+      case "size": if (e.why === "food") break; if (e.kind === "squish") A.play("shrink"); else if (e.tall * e.wide < 0) A.play("swap"); else if (e.tall + e.wide > 0) A.play("grow"); else if (e.tall + e.wide < 0) A.play("shrink"); break;
       case "food": A.play("munch"); break; case "gem": A.play("gem"); break; case "stage": if (e.up) A.play("stage"); break; case "bump": A.play("bonk"); break; case "saved": A.play("boing"); break; case "smash": A.play("smash"); break; case "crash": A.play("crash"); break;
       case "wade": A.play(e.fly ? "whee" : "splash"); break; case "glub": A.play("splash"); break; case "glubs": A.play("glub"); break; case "jump": A.play("boing"); A.play("whee"); break; case "land": A.play("land"); break; case "boss": A.play("boss"); break; case "tap": A.play("tap", r.charge); break; case "punch": A.play("wind"); break; case "pow": A.play("pow"); break; case "won": A.play("won"); break; case "popped": A.play("lose"); break;
     }

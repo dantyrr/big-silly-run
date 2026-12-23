@@ -11,6 +11,7 @@ GAME.HALF = 3.2;
     const kind = d.kind === "mystery" ? d.inside.kind : d.kind, op = d.kind === "mystery" ? d.inside.op : d.op, n = d.kind === "mystery" ? d.inside.n : d.n;
     if (kind === "squish") { const k = Math.min(n, tall); return [tall - k, wide + k]; }
     if (kind === "stretch") { const k = Math.min(n, wide); return [tall + k, wide - k]; }
+    if (kind === "switch") return [wide, tall];
     const f = v => op === "x" ? v * n : op === "-" ? Math.max(0, v - n) : v + n, was = kind === "tall" ? tall : wide; let now = f(was);
     if (kind === "tall" && now > was) now = was + Math.round((now - was) * (perk.tallGain || 1));
     return kind === "tall" ? [now, wide] : [tall, now];
@@ -22,9 +23,12 @@ GAME.HALF = 3.2;
     const num = k => Math.max(2, Math.round((B.gate.low + R() * (B.gate.high - B.gate.low)) * v * k)), gem = (x, at, y = 0, more) => gems.push({ x: clamp(x, -hx + .5, hx - .5), s: at, y, ...more });
     const rowOfGems = (x, at, n) => { const swing = R() < .5 ? R() * 1.6 : 0; for (let i = 0; i < n; i++) gem(x + Math.sin(i * .9) * swing, at + i * 1.3); };
 
+    /* which pairs of gates get a SWITCH. Never the first pair, and never two in a row */
+    const switches = new Set(), S = rng(level * 104729 + 5 + salt); let gateCount = 0; for (let i = 0, n = later(6) ? B.switchGates : later(2) ? Math.min(1, B.switchGates) : 0; i < 40 && switches.size < n; i++) { const g = 1 + Math.floor(S() * (chunks * 2 - 1)); if (!switches.has(g - 1) && !switches.has(g + 1)) switches.add(g); }
     function gates(k) {
       const good = (kind, f = 1) => ({ kind, op: "+", n: num(k * f) }), bad = kind => ({ kind, op: "-", n: num(k * .8) }), any = () => R() < .5 ? "tall" : "wide"; let doors, moves = 0, roll = R();
-      if (later(5) && roll < .16) { const w = any(); doors = [bad(w), good(any(), 1.5), bad(w)]; moves = .7 + R() * .5; }
+      if (switches.has(gateCount++)) doors = [{ kind: "switch", op: "", n: 0 }, R() < .4 ? bad(any()) : good(any(), .7)];   // tall and wide trade places
+      else if (later(5) && roll < .16) { const w = any(); doors = [bad(w), good(any(), 1.5), bad(w)]; moves = .7 + R() * .5; }
       else if (later(3) && roll < .3) doors = [{ kind: R() < .5 ? "squish" : "stretch", op: "", n: num(k * 1.1) }, good(any(), .8)];
       else if (later(4) && roll < .46) { const w = any(); doors = [{ kind: "mystery", inside: R() < B.mysteryGood ? { kind: w, op: "+", n: num(k * 1.9) } : { kind: w, op: "-", n: num(k * .7) } }, good(any(), .7)]; }
       else if (later(5) && roll < .56) { const w = any(); doors = [{ kind: w, op: "x", n: R() < .75 ? 1.5 : 2 }, good(w === "tall" ? "wide" : "tall", 1.2)]; }
