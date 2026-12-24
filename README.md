@@ -4,7 +4,7 @@
 
 ![All eight runners, before and after growing](docs/runners.jpg)
 
-A hand-drawn cartoon race in pen and ink. Run, pick your gates, and grow into something very, very silly. For 1 or 2 players, on a phone, tablet or computer.
+A cartoon race with squishy 3D runners. Run, pick your gates, and grow into something very, very silly. For 1 or 2 players, on a phone, tablet or computer.
 No ads. Nothing to buy with real money. Works with no internet.
 
 ![The home screen, Long Larry before and after a SWITCH gate, and a very wide Noggin Ned at the boss](docs/screens.jpg)
@@ -77,4 +77,20 @@ After a change, run `node tools/pack.js`. It rebuilds the single file and the of
 
 ## Made with
 
-The fonts Ranchers and Nunito (Open Font License, the licenses are in `fonts/`). All drawings, sounds and music are made by the game's own code. The runners are drawn in `src/runners.js`, and the bosses, hats and scenery in `src/things.js`.
+Everything in this game is made by code: the runners, pictures, sounds and music.
+
+- **The runners** are real 3D models. They are sculpted like clay in `art/models.py` and saved in `models/`. The game puts them together in `src/bodies.js` and draws them live with `src/clay.js`, so arms, legs, necks and mustaches can stretch without any joins.
+- **The bosses, gems, obstacles, scenery, hills and clouds** are sculpted in `art/props.py` and photographed in [Blender](https://www.blender.org/). The finished pictures are in `pics/`.
+- On a very old device without 3D, the game uses simple pen drawings instead (`src/runners.js` and `src/things.js`).
+- **Fonts:** Ranchers and Nunito (Open Font License, the licenses are in `fonts/`).
+
+You only need this to change how things look. It uses Python 3 with `pip install bpy==5.2.6 numpy scikit-image pillow`:
+
+```
+python art/models.py             # sculpts the runners and hats again
+python art/props.py photos       # takes all the pictures again (about an hour)
+python art/pack_pics.py photos   # makes them small and puts them in pics/
+node tools/pack.js
+```
+
+Add names to do just a few, for example `python art/models.py ned` or `python art/props.py photos "boss crab false"`.

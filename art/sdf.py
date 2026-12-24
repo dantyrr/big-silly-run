@@ -52,7 +52,7 @@ def spline(pts, n=6):
         a, b, c, d = P[max(i - 1, 0)], P[i], P[i + 1], P[min(i + 2, len(P) - 1)]
         for t in np.arange(n) / n: out.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
     return np.array(out + [P[-1]])
-def hose(pts, r, n=5, k=.03):
+def hose(pts, r, n=8, k=0):
     """a bent sausage through the points"""
     P = spline(pts, n); R = np.interp(np.linspace(0, 1, len(P)), np.linspace(0, 1, len(r)), r) if np.ndim(r) else np.full(len(P), r); return melt(*[cone(P[i], P[i + 1], R[i], R[i + 1]) for i in range(len(P) - 1)], k=k)
 def box(c, h, r=.05, m=None):
@@ -62,7 +62,7 @@ def box(c, h, r=.05, m=None):
 def ring(c, R, r, m=None, sy=1.0, sz=1.0):
     """a doughnut lying flat, around the y axis"""
     c = V(*c); M = np.eye(3) if m is None else m
-    def f(p): q = (p - c) @ M; return np.hypot(np.hypot(q[:, 0], q[:, 2] / sz) - R, q[:, 1] / sy) * min(1, sy, sz) - r * min(1, sy)
+    def f(p): q = (p - c) @ M; h = np.maximum(np.hypot(q[:, 0], q[:, 2] / sz), 1e-6); g = np.hypot(q[:, 0], q[:, 2] / sz ** 2) / h; return (np.hypot((h - R) / np.maximum(g, .3), q[:, 1] / sy) - r) * min(1, sy)
     e = (R * max(1, sz) + r + .02); return Clay(f, c - e, c + e)
 def tube(prof, c=(0, 0, 0), k=.03, wall=None, m=None, sx=1.0, sz=1.0):
     """turned on a potter's wheel: prof = [[radius, height], ...] from bottom to top"""

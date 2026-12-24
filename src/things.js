@@ -1,4 +1,5 @@
-/* HATS, SCENERY, OBSTACLES and BOSSES. All pen drawings, one unit = about as wide as a small runner is tall. x = 0 is the middle, y = 0 the ground. */
+/* HATS, SCENERY, OBSTACLES and BOSSES as pen drawings. The game shows the Blender pictures (src/pictures.js) and 3D hats (models/hats.js); these are the spare for when those can't load.
+   They also say how big everything is: one unit = about as wide as a small runner is tall. x = 0 is the middle, y = 0 the ground. */
 {
   const { sin, cos, PI, abs, max, min } = Math, TAU = PI * 2, mix = GAME.mix, WHITE = "#fffdf4", DARK = "#7c1230", { rng } = GAME.util;
   const mirror = half => [...half, ...half.slice(1, -1).reverse().map(([x, y, c]) => [-x, y, c])];
@@ -77,5 +78,5 @@
   function grain(x, w, h, seed, a = 1) { const R = rng(seed + 11); x.save(); x.globalCompositeOperation = "source-atop"; x.lineCap = "round"; for (let i = 0; i < 90; i++) { const px = R() * w, py = R() * h, L = (.05 + R() * .16) * w; x.strokeStyle = R() < .55 ? "#ffffff" : "#3a1a30"; x.globalAlpha = (.03 + R() * .06) * a; x.lineWidth = 1 + R() * w * .03; x.beginPath(); x.moveTo(px, py); x.lineTo(px + L, py - L * .35); x.stroke(); } x.restore(); }
   GAME.grain = grain;
   /* put it on the screen with its feet at x, y. scale = pixels for one unit */
-  GAME.blit = (ctx, s, x, y, scale, o = {}) => { const want = scale * (GAME.sharp || 1); let i = 0; while (i < 3 && want < s.size * .55 / 2 ** i) i++; const w = s.w * scale, h = s.h * scale; if (o.a != null) ctx.globalAlpha = o.a; if (o.rot || o.sx || o.sy) { ctx.save(); ctx.translate(x, y - (o.up || 0) * scale); ctx.rotate(o.rot || 0); ctx.scale(o.sx || 1, o.sy || 1); ctx.drawImage(s.pics[i], -w / 2, -h + (s.pad + (o.up || 0)) * scale, w, h); ctx.restore(); } else ctx.drawImage(s.pics[i], x - w / 2, y - h + s.pad * scale, w, h); if (o.a != null) ctx.globalAlpha = 1; };
+  GAME.blit = (ctx, s, x, y, scale, o = {}) => { if (!s) return; const want = scale * (GAME.sharp || 1); let i = 0; while (i < 3 && want < s.size * .55 / 2 ** i) i++; const w = s.w * scale, h = s.h * scale; if (o.a != null) ctx.globalAlpha = o.a; if (o.rot || o.sx || o.sy) { ctx.save(); ctx.translate(x, y - (o.up || 0) * scale); ctx.rotate(o.rot || 0); ctx.scale(o.sx || 1, o.sy || 1); ctx.drawImage(s.pics[i], -w / 2, -h + (s.pad + (o.up || 0)) * scale, w, h); ctx.restore(); } else ctx.drawImage(s.pics[i], x - w / 2, y - h + s.pad * scale, w, h); if (o.a != null) ctx.globalAlpha = 1; };
 }

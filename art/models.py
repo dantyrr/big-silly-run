@@ -22,7 +22,7 @@ def eyes(skull, keys, e): # e(k) -> x, y, rx, ry
     return out
 def specs(E, shape='round', r=.05, ear=.95, dx=.075, dy=.075):
     x, y, z, rx, ry, rz = E; a = np.linspace(0, 2 * pi, 25)[:-1]; X, Y = rx + dx, ry + dy; pt = lambda t: [x + np.cos(t) * X * (1 if np.cos(t) > 0 else .96), y + np.sin(t) * Y + (.24 * max(0, np.cos(t - .75)) ** 6 if shape == 'cat' else 0), z + rz * .72 - .16 * max(0, np.cos(t)) ** 2]
-    P = [pt(t) for t in a]; rim = melt(*[cone(P[i], P[i - 1], r, r) for i in range(len(P))], k=.02); arm = hose([pt(.15), [ear * .98, y + .02, z * .55], [ear * 1.03, y - .02, -.05]], r * .85, n=4); bridge = cone([-.06, y + .04, z + rz * .85], [.06, y + .04, z + rz * .85], r, r)
+    P = [pt(t) for t in a]; rim = melt(*[cone(P[i], P[i - 1], r, r) for i in range(len(P))], k=0); arm = hose([pt(.15), [ear * .98, y + .02, z * .55], [ear * 1.03, y - .02, -.05]], r * .85, n=4); bridge = cone([-.06, y + .04, z + rz * .85], [.06, y + .04, z + rz * .85], r, r)
     return melt(melt(rim, arm, k=.03).pair(), bridge, k=.04)
 HEADS = {}
 def head(fn): HEADS[fn.__name__] = fn; return fn
@@ -63,7 +63,7 @@ def dana():
 def ned():
     core = melt(ell((0, .08, -.02), (1.0, .95, .95)), ell((0, -.42, .12), (.72, .58, .76)), k=.4); sk = melt(core, ell((1.0, -.1, -.05), (.12, .24, .17)).pair(), k=.1); E = eyes(core, (0,), lambda k: (.33, .12, .26, .32)); n = 170; i = np.arange(n) + .5; ph = np.arccos(1 - 2 * i / n); th = pi * (1 + 5 ** .5) * i; D = np.c_[np.cos(th) * np.sin(ph), np.cos(ph), np.sin(th) * np.sin(ph)]; low = line(.6, -.42, 1.0, 1.7)
     q = settle(core, D * [1, .95, .95], 4); q = q[q[:, 1] > low(ang(q)) + .06]; curls = melt(cap(core, line(.58, -.5, 1.0, 1.7), .06), *[ell(p * 1.03, .125 + .035 * smooth(p[1])) for p in q], k=.05)
-    bolt = [[.16, .52], [-.34, -.02], [-.02, .02], [-.2, -.44], [.36, .14], [.06, .12], [.34, .52]]; zap = slab([[x * .85, y * .85 + .12] for x, y in bolt], -1.0, .35, .015); hair = cut(curls, zap, .02); s = core.fat(.045)
+    bolt = [[.16, .52], [-.34, -.02], [-.02, .02], [-.2, -.44], [.36, .14], [.06, .12], [.34, .52]]; zap = slab([[x * .85, y * .85 + .12] for x, y in bolt], -1.0, .35, .015); hair = cut(cut(curls, zap, .02), ell((1.12, -.12, .0), (.36, .31, .23)).pair(), .07); s = core.fat(.045)
     return dict(eyes=E, mouth=[[-.5, .46]], brow=[.56], parts=[Part('skin', 'skin', sk, 2600), Part('hair', 'hair', hair, 6000, 100), Part('bolt', 'gold', both(s, zap.fat(-.004), .01), 500, 90), Part('specs', 'gold', specs(E[0], 'round', .05, 1.05, .075, .075), 1700, 110), Part('nose', 'nose', melt(ell((0, -.17, face(core, 0, -.17) + .05), (.15, .125, .15)), ell((.11, -.2, face(core, 0, -.2)), (.08, .07, .09)).pair(), k=.08), 500, 36)])
 @head
 def bev():
